@@ -1,0 +1,56 @@
+/* Global design tokens (kept small and compatible with existing index styles) */
+:root{
+  --bg:#f7f8fd;
+  --card:#ffffff;
+  --accent:#0d58fc;
+  --accent-2:#E7C766;
+  --muted:#6b7280;
+  --radius:12px;
+  --shadow:0 10px 30px rgba(11,31,58,0.06);
+  --max-width:1100px;
+  --ff-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;}
+body{margin:0;font-family:var(--ff-sans);background:var(--bg);color:#0b1f3a;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent);}
+.wrap{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+
+/* Portal header */
+.portal-header{display:flex;align-items:center;gap:20px;padding:28px 0}
+.portal-header .logo{width:88px;height:88px;object-fit:contain;border-radius:10px;background:linear-gradient(180deg,rgba(13,88,252,0.06),transparent);padding:6px}
+.portal-header h1{font-size:clamp(20px,3.6vw,32px);margin:0;color:#092357;font-family:inherit}
+.portal-header h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:6px}
+
+/* Main card */
+.portal-main{padding:48px 0 80px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.portal-card{width:100%;max-width:720px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px}
+.portal-intro{display:flex;gap:20px;align-items:center;margin-bottom:8px}
+.portal-intro p{margin:0;color:var(--muted)}
+
+/* Form */
+.portal-form{display:grid;gap:14px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:700;color:#0b1f3a;font-size:14px}
+.field input{padding:12px 14px;border-radius:10px;border:1px solid #e6e9ef;font-size:15px;background:transparent}
+.field input:focus{outline:none;box-shadow:0 6px 20px rgba(13,88,252,0.09);border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.portal-actions{display:flex;gap:12px;align-items:center;margin-top:6px}
+.btn{padding:12px 18px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;border:1px solid #dfe6f6;color:var(--accent)}
+
+/* Small helpers */
+.help-text{font-size:14px;color:var(--muted)}
+.back-link{margin-top:18px;text-align:center}
+
+/* Responsive adjustments */
+@media (max-width:720px){
+  .form-row{grid-template-columns:1fr}
+  .portal-card{padding:22px}
+  .portal-header{padding:18px 0}
+}
+
+/* Accessibility */
+:focus{outline:3px solid rgba(13,88,252,0.16);outline-offset:3px}

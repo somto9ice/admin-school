@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal — MIND BUILDERS SCHOOL</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wrap portal-header">
+    <img src="imgs/logo.png" alt="School Logo" class="logo">
+    <h1>Welcome to the Student Portal <small>Check your child's results now</small></h1>
+  </header>
+
+  <main class="wrap portal-main">
+    <section class="portal-card">
+      <div class="portal-intro">
+        <p class="help-text">Enter your student ID and password to access results and updates.</p>
+      </div>
+
+      <form class="portal-form" action="" method="post">
+        <div class="form-row">
+          <div class="field">
+            <label for="username">Student ID</label>
+            <input type="text" id="username" name="username" placeholder="e.g. MBS-2026-001" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Your secure password" required>
+          </div>
+        </div>
+        <div class="portal-actions">
+          <button class="btn btn-primary" type="submit">Login</button>
+          <a class="btn btn-ghost" href="/index.html">Back to website</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+</body>
+</html>
