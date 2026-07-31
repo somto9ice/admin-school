@@ -475,7 +475,7 @@
 <header class="site-nav" id="siteNav">
   <div class="wrap nav-inner">
     <a href="#home" class="brand">
-      <img class="brand-mark" src="" alt="SomtoNice Digital College logo">
+      <!-- <img class="brand-mark" src="" alt="SomtoNice Digital College logo"> -->
       <span class="brand-text">SomtoNice Digital<small>College · Asaba</small></span>
     </a>
     <nav class="nav-links">
@@ -743,40 +743,7 @@
       <span class="eyebrow">Our staff</span>
       <h2>Meet the educators behind every result</h2>
     </div>
-    <div class="staff-grid stagger">
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="imgs/leader 4.png" alt="Mathematics teacher"></div>
-        <div class="staff-info"><h4>Mrs. Funke Adeyemi</h4><div class="dept">Mathematics Department</div><div class="qual">B.Sc Mathematics, PGDE</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="imgs/leader 2.png" alt="English teacher"></div>
-        <div class="staff-info"><h4>Mr. Emeka Obi</h4><div class="dept">English Language</div><div class="qual">B.A English, M.Ed</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="imgs/leader1.png" alt="Biology teacher"></div>
-        <div class="staff-info"><h4>Dr. Amaka Ibe</h4><div class="dept">Biology</div><div class="qual">Ph.D Biological Sciences</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="imgs/leader 3.png" alt="Physics teacher"></div>
-        <div class="staff-info"><h4>Mr. Segun Alabi</h4><div class="dept">Physics</div><div class="qual">B.Sc Physics, PGDE</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="https://images.unsplash.com/photo-1573497019236-17f8177b81e8?auto=format&fit=crop&w=400&q=80" alt="Economics teacher"></div>
-        <div class="staff-info"><h4>Mrs. Blessing Okoro</h4><div class="dept">Economics &amp; Commerce</div><div class="qual">B.Sc Economics</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&w=400&q=80" alt="ICT teacher"></div>
-        <div class="staff-info"><h4>Mr. David Ojo</h4><div class="dept">Information &amp; Comm. Tech</div><div class="qual">B.Sc Computer Science</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="imgs/leader 4.png" alt="Literature teacher"></div>
-        <div class="staff-info"><h4>Ms. Chiamaka Umeh</h4><div class="dept">Literature &amp; History</div><div class="qual">B.A History, M.A Literature</div></div>
-      </div>
-      <div class="staff-card reveal">
-        <div class="staff-photo"><img class="lazy-img" loading="lazy" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=400&q=80" alt="Sports coordinator"></div>
-        <div class="staff-info"><h4>Coach Ibrahim Musa</h4><div class="dept">Physical &amp; Health Education</div><div class="qual">B.Sc Sports Science</div></div>
-      </div>
-    </div>
+    <div class="staff-grid stagger" id="staffGrid"></div>
   </div>
 </section>
 
@@ -1021,8 +988,39 @@
   <span id="toastMsg">Thank you! We'll be in touch shortly.</span>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+</script>
+<script src="admin/assets/admin.js"></script>
 <script>
 (function(){
+  var staffGrid = document.getElementById('staffGrid');
+  function renderPublicStaff(items){
+    if(!staffGrid) return;
+    staffGrid.innerHTML = '';
+    if(!items.length){
+      var empty = document.createElement('div');
+      empty.className = 'staff-card reveal';
+      empty.innerHTML = '<div class="staff-info"><h4>No staff added yet.</h4></div>';
+      staffGrid.appendChild(empty);
+      return;
+    }
+
+    items.forEach(function(s){
+      var card = document.createElement('div');
+      card.className = 'staff-card reveal';
+      card.innerHTML =
+        '<div class="staff-photo"><img class="lazy-img" loading="lazy" src="' + (s.photo || 'imgs/leader 4.png') + '" alt="' + s.name + '"></div>' +
+        '<div class="staff-info"><h4>' + s.name + '</h4><div class="dept">' + s.department + '</div><div class="qual">' + s.qualification + '</div></div>';
+      staffGrid.appendChild(card);
+    });
+  }
+
+  ZH.seed();
+  ZH.loadStaff(function(staff){ renderPublicStaff(staff); });
+
   // ---------- nav scroll state ----------
   var nav = document.getElementById('siteNav');
   function onScroll(){

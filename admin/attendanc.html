@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin|SomtoNice Digital College|Staff Attendance Sessions</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    .page {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: 28px;
+      color: #0f172a;
+    }
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filters input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      min-width: 220px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    th {
+      background: #2563eb;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <a href="dashboard.html" style="text-decoration:none;color:#2563eb;font-size:17px;margin-bottom:20px;display:inline-block; margin-top: 40px;">&larr; Back to Dashboard</a>
+  <div class="page">
+    <h1>Staff Attendance Log</h1>
+    <div class="filters">
+      <input id="nameFilter" type="text" placeholder="Filter by name">
+      <input id="dateFilter" type="date">
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Clocked In</th>
+          <th>Clocked Out</th>
+        </tr>
+      </thead>
+      <tbody id="attendanceBody">
+        <tr>
+          <td colspan="5" class="empty">Loading attendance records...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'zh_staff_sessions';
+
+    function getSessions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function formatTime(value) {
+      if (!value) return '—';
+      return new Date(value).toLocaleString();
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      return new Date(value).toLocaleDateString();
+    }
+
+    function getDateOnly(value) {
+      if (!value) return '';
+      return new Date(value).toISOString().split('T')[0];
+    }
+
+    function renderTable() {
+      const nameQuery = (document.getElementById('nameFilter').value || '').trim().toLowerCase();
+      const dateQuery = (document.getElementById('dateFilter').value || '').trim();
+
+      const sessions = getSessions().filter(function (session) {
+        const matchesName = !nameQuery || (session.name || '').toLowerCase().includes(nameQuery);
+        const matchesDate = !dateQuery || getDateOnly(session.clockedIn) === dateQuery;
+        return matchesName && matchesDate;
+      }).sort(function (a, b) {
+        return new Date(b.clockedIn || 0) - new Date(a.clockedIn || 0);
+      });
+
+      const tbody = document.getElementById('attendanceBody');
+
+      if (!tbody) return;
+
+      if (!sessions.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">No matching attendance records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sessions.map(function (session) {
+        return '<tr>' +
+          '<td>' + (session.staffId || '—') + '</td>' +
+          '<td>' + (session.name || 'Unknown Staff') + '</td>' +
+          '<td>' + formatDate(session.clockedIn) + '</td>' +
+          '<td>' + formatTime(session.clockedIn) + '</td>' +
+          '<td>' + formatTime(session.clockedOut) + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      ['nameFilter', 'dateFilter'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', renderTable);
+          el.addEventListener('change', renderTable);
+        }
+      });
+      renderTable();
+    });
+
+    window.addEventListener('storage', renderTable);
+  </script>
+</body>
+</html>

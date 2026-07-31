@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | Mind Builders School</title>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  body{background:var(--navy);}
+  .login-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+  .login-visual{
+    position:relative;background:
+      linear-gradient(180deg, rgba(6,15,30,.35), rgba(6,15,30,.86)),
+      url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+    display:flex;flex-direction:column;justify-content:flex-end;padding:56px;color:var(--white);
+  }
+  .login-visual h2{color:var(--white);font-size:clamp(24px,2.6vw,34px);max-width:16ch;}
+  .login-visual p{color:rgba(255,255,255,.72);margin-top:14px;max-width:34ch;font-size:14.5px;line-height:1.6;}
+  .login-form-wrap{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:40px;}
+  .login-card{width:100%;max-width:400px;}
+  .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:38px;}
+  .login-brand .name{font-family:var(--font-display);font-size:17px;color:var(--navy);line-height:1.2;}
+  .login-brand .name small{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+  .login-card h1{font-size:25px;}
+  .login-card .sub{color:var(--gray);font-size:14px;margin-top:8px;margin-bottom:30px;}
+  .clockin{margin-top:20px;background:var(--blue-tint);color:var(--blue);border:1px solid var(--blue);}
+  .between-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+  .between-row a{font-size:13px;color:var(--blue);font-weight:600;}
+  .demo-hint{margin-top:22px;background:var(--blue-tint);border-radius:11px;padding:14px 16px;font-size:12.5px;color:var(--blue);line-height:1.6;}
+  .demo-hint strong{color:var(--navy);}
+  .err-msg{background:var(--danger-tint);color:var(--danger);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:18px;display:none;}
+  .err-msg.show{display:block;}
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gray);margin-top:26px;}
+  .back-link svg{width:14px;height:14px;}
+  @media (max-width:900px){ .login-shell{grid-template-columns:1fr;} .login-visual{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="login-shell">
+  <div class="login-visual">
+    <span class="eyebrow" style="color:#E7C766;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;">Admin Portal</span>
+    <h2>Manage your school's staff, results and settings — all in one place.</h2>
+    <p>This dashboard powers the SomtoNice Digital School website: staff profiles, published results, and meeting settings all update the public site instantly.</p>
+  </div>
+  <div class="login-form-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 4L44 14V22C44 33 36 41.5 24 45C12 41.5 4 33 4 22V14L24 4Z" fill="#0B1F3A" stroke="#C9A227" stroke-width="1.5"/>
+          <path d="M24 12L14 22H19V34H29V22H34L24 12Z" fill="#C9A227"/>
+        </svg>
+        <span class="name">SomtoNice Digital<small>Asaba</small></span>
+      </div>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to access the admin dashboard.</p>
+
+      <div class="err-msg" id="errMsg">Please enter both an email and a password to continue.</div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" required placeholder="ENTER YOUR EMAIL">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required placeholder="ENTER YOUR PASSWORD">
+        </div>
+        <div class="between-row">
+          <label class="checkbox-row"><input type="checkbox" id="rememberMe" checked> Remember me</label>
+          <a href="#" id="forgotLink">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log In</button>
+      </form>
+
+      <!-- <div class="demo-hint"><strong>Demo mode:</strong> this is a frontend-only demo — any email and password will log you in. No real authentication is connected yet.</div> -->
+
+
+        <button type="submit" class="btn clockin btn-primary btn-block" id="staff_LoginBtn"><a href="clockin-clockout.html">Clock In As Staff</a></button>
+            <a href="../index.html" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Back to school website
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  window.ZH_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
+    authDomain: "admin-login-portal.firebaseapp.com",
+    projectId: "admin-login-portal",
+    storageBucket: "admin-login-portal.firebasestorage.app",
+    messagingSenderId: "124588284310",
+    appId: "1:124588284310:web:c0113479f371a4b813a5b7",
+    measurementId: "G-EBEFTCDBZ5"
+  };
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
+<script src="assets/admin.js"></script>
+<script>
+  ZH.seed();
+  sessionStorage.removeItem(ZH.KEYS.auth);
+  sessionStorage.removeItem(ZH.KEYS.user);
+
+  var rememberMe = document.getElementById('rememberMe');
+  var savedRemember = localStorage.getItem(ZH.KEYS.remember) === 'true';
+  if(rememberMe){ rememberMe.checked = savedRemember; }
+
+  ZH.initAuth().then(function(){
+    if(ZH.isAuthenticated() && savedRemember){ window.location.href = 'dashboard.html'; }
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var pass = document.getElementById('password').value.trim();
+    var errMsg = document.getElementById('errMsg');
+    if(!email || !pass){ errMsg.textContent = 'Please enter both an email and a password to continue.'; errMsg.classList.add('show'); return; }
+    errMsg.classList.remove('show');
+    var btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+    ZH.signIn(email, pass, rememberMe.checked)
+      .then(function(){
+        document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
+        window.location.href = 'dashboard.html';
+      })
+      .catch(function(err){
+        document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
+        btn.disabled = false;
+        btn.textContent = 'Log In';
+        var message = err && err.message ? err.message : 'Unable to sign in right now.';
+        errMsg.textContent = message;
+        errMsg.classList.add('show');
+        ZH.toast(message, 'danger');
+      });
+  });
+
+  document.getElementById('forgotLink').addEventListener('click', function(e){
+    e.preventDefault();
+    ZH.toast('Password reset is supported once Firebase Auth is configured for your project.', 'danger');
+  });
+</script>
+</body>
+</html>
