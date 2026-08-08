@@ -9,33 +9,152 @@
 <body>
   <header class="wrap portal-header">
     <img src="logo.png" alt="School Logo" class="logo">
-    <h1>Welcome to the Student Portal <small>Check your child's results now</small></h1>
+    <h1>Welcome to the Student Portal <small>Check your result now</small></h1>
   </header>
 
   <main class="wrap portal-main">
-    <section class="portal-card">
+    <section class="portal-card" id="loginView">
       <div class="portal-intro">
-        <p class="help-text">Enter your student ID and password to access results and updates.</p>
+        <p class="help-text">Enter your Admission Number and Result PIN (given to you by the school office) to check your result.</p>
       </div>
 
-      <form class="portal-form" action="" method="post">
+      <div class="err-msg" id="errMsg"></div>
+
+      <form class="portal-form" id="portalForm">
         <div class="form-row">
           <div class="field">
-            <label for="username">Student ID</label>
-            <input type="text" id="username" name="username" placeholder="e.g. MBS-2026-001" required>
+            <label for="username">Admission Number</label>
+            <input type="text" id="username" name="username" placeholder="e.g. SDC240099" required>
           </div>
           <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Your secure password" required>
+            <label for="resultPin">Result PIN</label>
+            <input type="text" inputmode="numeric" id="resultPin" name="resultPin" maxlength="6" placeholder="e.g. 4821" required>
           </div>
         </div>
         <div class="portal-actions">
-          <button class="btn btn-primary" type="submit">Login</button>
-          <a class="btn btn-ghost" href="/index.html">Back to website</a>
+          <button class="btn btn-primary" type="submit">Check Result</button>
+          <a class="btn btn-ghost" href="index.html">Back to website</a>
         </div>
       </form>
     </section>
+
+    <section class="portal-card" id="resultsView" style="display:none;">
+      <div class="portal-intro">
+        <p class="help-text">Showing published result(s) for this Admission Number.</p>
+      </div>
+      <div id="resultsList"></div>
+      <div class="portal-actions">
+        <button class="btn btn-primary" type="button" id="printResultBtn">Print Result</button>
+        <button class="btn btn-ghost" type="button" id="checkAnotherBtn">Check another result</button>
+      </div>
+    </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+    window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+  </script>
+  <script src="admin/assets/admin.js"></script>
+  <script>
+    function gradeFor(pct){
+      if(pct >= 75) return 'A1';
+      if(pct >= 70) return 'B2';
+      if(pct >= 65) return 'B3';
+      if(pct >= 60) return 'C4';
+      if(pct >= 55) return 'C5';
+      if(pct >= 50) return 'C6';
+      if(pct >= 45) return 'D7';
+      if(pct >= 40) return 'E8';
+      return 'F9';
+    }
+
+    var loginView = document.getElementById('loginView');
+    var resultsView = document.getElementById('resultsView');
+    var errMsg = document.getElementById('errMsg');
+    var form = document.getElementById('portalForm');
+
+    function showError(msg){
+      errMsg.textContent = msg;
+      errMsg.classList.add('show');
+    }
+    function clearError(){
+      errMsg.classList.remove('show');
+    }
+
+    function buildResultCard(r){
+      var rows = r.subjects.map(function(s){
+        var t = s.ca + s.exam; var g = gradeFor(t);
+        return '<tr><td>' + ZH.escapeHtml(s.subject) + '</td><td>' + s.ca + '</td><td>' + s.exam + '</td><td>' + t + '</td><td>' + g + '</td></tr>';
+      }).join('');
+      var total = r.subjects.reduce(function(a,s){ return a + s.ca + s.exam; }, 0);
+      var avg = r.subjects.length ? Math.round(total / (r.subjects.length * 100) * 100) : 0;
+      var card = document.createElement('div');
+      card.className = 'result-card';
+      card.innerHTML =
+        '<div class="result-head">' +
+          '<div><strong>' + ZH.escapeHtml(r.studentName) + '</strong><div class="help-text">' + ZH.escapeHtml(r.admissionNo) + ' &middot; ' + ZH.escapeHtml(r.className) + '</div></div>' +
+          '<div class="result-head-right"><div>' + ZH.escapeHtml(r.session) + '</div><div class="help-text">' + ZH.escapeHtml(r.term) + '</div></div>' +
+        '</div>' +
+        '<table class="result-table"><thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div class="result-summary"><div><strong>' + total + '</strong>Total Score</div><div><strong>' + avg + '%</strong>Average</div><div><strong>' + gradeFor(avg) + '</strong>Overall Grade</div></div>' +
+        '<div class="result-remark"><div class="help-text">Teacher\'s Comment</div><p>' + ZH.escapeHtml(r.teacherRemark || '—') + '</p></div>' +
+        '<div class="result-remark"><div class="help-text">Principal\'s Comment</div><p>' + ZH.escapeHtml(r.principalRemark || '—') + '</p></div>';
+      return card;
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      clearError();
+      var adm = document.getElementById('username').value.trim();
+      var pin = document.getElementById('resultPin').value.trim();
+      if(!adm || !pin){
+        showError('Please enter both your Admission Number and Result PIN.');
+        return;
+      }
+
+      var submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking…';
+
+      ZH.loadResults(function(results, err){
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Check Result';
+
+        if(err){
+          showError('Could not check results right now. Please try again shortly.');
+          return;
+        }
+
+        var matches = results.filter(function(r){
+          return r.status === 'published' &&
+            (r.admissionNo || '').trim().toLowerCase() === adm.toLowerCase() &&
+            String(r.portalPin || '') === pin;
+        }).sort(function(a, b){ return (b.dateCreated || '').localeCompare(a.dateCreated || ''); });
+
+        if(!matches.length){
+          showError('No published result found for that Admission Number and PIN. Please check with the school office.');
+          return;
+        }
+
+        var list = document.getElementById('resultsList');
+        list.innerHTML = '';
+        matches.forEach(function(r){ list.appendChild(buildResultCard(r)); });
+        loginView.style.display = 'none';
+        resultsView.style.display = 'block';
+      }).catch(function(){});
+    });
+
+    document.getElementById('printResultBtn').addEventListener('click', function(){
+      window.print();
+    });
+
+    document.getElementById('checkAnotherBtn').addEventListener('click', function(){
+      form.reset();
+      clearError();
+      resultsView.style.display = 'none';
+      loginView.style.display = 'block';
+    });
+  </script>
 </body>
 </html>

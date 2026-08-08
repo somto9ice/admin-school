@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Login | Mind Builders School</title>
+<title>Admin Login | SomtoNice Digital College</title>
 <link rel="stylesheet" href="assets/admin.css">
 <style>
   body{background:var(--navy);}
@@ -76,7 +76,7 @@
       <!-- <div class="demo-hint"><strong>Demo mode:</strong> this is a frontend-only demo — any email and password will log you in. No real authentication is connected yet.</div> -->
 
 
-        <button type="submit" class="btn clockin btn-primary btn-block" id="staff_LoginBtn"><a href="clockin-clockout.html">Clock In As Staff</a></button>
+        <a href="clockin-clockout.html" class="btn clockin btn-primary btn-block" id="staff_LoginBtn">Clock In As Staff</a>
             <a href="../index.html" class="back-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         Back to school website
@@ -102,7 +102,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
 <script src="assets/admin.js"></script>
 <script>
-  ZH.seed();
   sessionStorage.removeItem(ZH.KEYS.auth);
   sessionStorage.removeItem(ZH.KEYS.user);
 

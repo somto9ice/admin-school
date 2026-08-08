@@ -2,7 +2,7 @@
 
 var ZH = (function(){
 
-  var KEYS = { auth:'zh_admin_auth', user:'zh_admin_user', remember:'zh_admin_remember', staff:'zh_staff', results:'zh_results', settings:'zh_settings' };
+  var KEYS = { auth:'zh_admin_auth', user:'zh_admin_user', remember:'zh_admin_remember' };
   var FIREBASE_CONFIG = Object.assign({
     apiKey: '',
     authDomain: '',
@@ -87,16 +87,7 @@ var ZH = (function(){
 
   function signIn(email, password, remember){
     return new Promise(function(resolve, reject){
-      if(!isFirebaseConfigured()){
-        if(email === 'admin@mindbuildersschool.edu.ng' && password === 'admin123'){
-          var demoUser = persistUser({displayName:'Admin User', email:email}, remember);
-          resolve(demoUser);
-          return;
-        }
-        reject(new Error('Firebase is not configured yet. Use the demo credentials admin@mindbuildersschool.edu.ng / admin123 for now.'));
-        return;
-      }
-      if(!initializeFirebase()){
+      if(!isFirebaseConfigured() || !initializeFirebase()){
         reject(new Error('Firebase Auth is unavailable. Please check the web config.'));
         return;
       }
@@ -120,43 +111,25 @@ var ZH = (function(){
     });
   }
 
-  function seed(){
-    if(!localStorage.getItem(KEYS.staff)){
-      var staff = [
-        {id:'S001', name:'Mrs. Funke Adeyemi', position:'Mathematics Teacher', department:'Mathematics', qualification:'B.Sc Mathematics, PGDE', bio:'Coordinates the JSS mathematics curriculum and WAEC prep classes.', email:'f.adeyemi@zenithheritagecollege.edu.ng', phone:'+234 803 111 2222', photo:''},
-        {id:'S002', name:'Mr. Emeka Obi', position:'English Language Teacher', department:'English', qualification:'B.A English, M.Ed', bio:'Leads the debate club and senior WAEC English preparation.', email:'e.obi@zenithheritagecollege.edu.ng', phone:'+234 803 222 3333', photo:''},
-        {id:'S003', name:'Dr. Amaka Ibe', position:'Biology Teacher', department:'Sciences', qualification:'Ph.D Biological Sciences', bio:'Runs the science laboratory and the JETS club.', email:'a.ibe@zenithheritagecollege.edu.ng', phone:'+234 803 333 4444', photo:''},
-        {id:'S004', name:'Mr. Segun Alabi', position:'Physics Teacher', department:'Sciences', qualification:'B.Sc Physics, PGDE', bio:'Coordinates the senior science track and robotics club.', email:'s.alabi@zenithheritagecollege.edu.ng', phone:'+234 803 444 5555', photo:''},
-        {id:'S005', name:'Mrs. Blessing Okoro', position:'Economics Teacher', department:'Commercial', qualification:'B.Sc Economics', bio:'Heads the commercial studies department.', email:'b.okoro@zenithheritagecollege.edu.ng', phone:'+234 803 555 6666', photo:''},
-        {id:'S006', name:'Mr. David Ojo', position:'ICT Teacher', department:'ICT', qualification:'B.Sc Computer Science', bio:'Manages the ICT centre and digital literacy curriculum.', email:'d.ojo@zenithheritagecollege.edu.ng', phone:'+234 803 666 7777', photo:''}
-      ];
-      localStorage.setItem(KEYS.staff, JSON.stringify(staff));
-    }
-    if(!localStorage.getItem(KEYS.results)){
-      var results = [
-        {id:'R001', studentName:'Kelechi Anyanwu', admissionNo:'ZH240012', className:'SS3', session:'2025/2026', term:'First Term', subjects:[{subject:'Mathematics',ca:38,exam:55},{subject:'English Language',ca:35,exam:58},{subject:'Biology',ca:33,exam:60}], teacherRemark:'An outstanding, consistent student.', principalRemark:'Keep up the excellent work.', status:'published', dateCreated:'2026-01-14'},
-        {id:'R002', studentName:'Chiamaka Umeh', admissionNo:'ZH240045', className:'SS2', session:'2025/2026', term:'First Term', subjects:[{subject:'Literature',ca:36,exam:52},{subject:'Government',ca:30,exam:48},{subject:'English Language',ca:34,exam:55}], teacherRemark:'Good progress this term.', principalRemark:'Encourage more class participation.', status:'draft', dateCreated:'2026-01-20'}
-      ];
-      localStorage.setItem(KEYS.results, JSON.stringify(results));
-    }
-    if(!localStorage.getItem(KEYS.settings)){
-      localStorage.setItem(KEYS.settings, JSON.stringify({meetingEmail:'admissions@zenithheritagecollege.edu.ng', meetingButtonText:'Schedule a Meeting', autoResponse:false}));
-    }
-  }
-
   function requireAuth(){
-    if(!isAuthenticated()){
-      window.location.href = 'login.html';
-    }
+    return initAuth().then(function(){
+      if(!isAuthenticated()){
+        window.location.href = 'Login.html';
+        return false;
+      }
+      return true;
+    });
   }
 
   function currentUser(){
-    try{ return JSON.parse(sessionStorage.getItem(KEYS.user)) || {name:'Admin User', email:'admin@zenithheritagecollege.edu.ng'}; }
-    catch(e){ return {name:'Admin User', email:'admin@zenithheritagecollege.edu.ng'}; }
+    try{ return JSON.parse(sessionStorage.getItem(KEYS.user)) || {name:'Admin User', email:'admin@somtonicedigitalcollege.edu.ng'}; }
+    catch(e){ return {name:'Admin User', email:'admin@somtonicedigitalcollege.edu.ng'}; }
   }
 
-  function get(key){ try{ return JSON.parse(localStorage.getItem(KEYS[key])) || []; }catch(e){ return []; } }
-  function set(key, val){ localStorage.setItem(KEYS[key], JSON.stringify(val)); }
+  function escapeHtml(str){
+    var map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){ return map[c]; });
+  }
 
   function getSupabaseClient(){
     if(!window.ZH_SUPABASE_URL || !window.ZH_SUPABASE_ANON_KEY){ return null; }
@@ -185,45 +158,36 @@ var ZH = (function(){
     };
   }
 
+  function noSupabaseError(){
+    return new Error('Supabase is not configured. Check window.ZH_SUPABASE_URL / window.ZH_SUPABASE_ANON_KEY.');
+  }
+
   function loadStaff(cb){
     var client = getSupabaseClient();
     if(!client){
-      var local = get('staff');
-      if(cb) cb(local);
-      return Promise.resolve(local);
+      var err = noSupabaseError();
+      if(cb) cb([], err);
+      return Promise.reject(err);
     }
-
     return client.from('staff')
       .select('*')
       .order('created_at', { ascending: true })
       .then(function(res){
         if(res.error) throw res.error;
         var staff = (res.data || []).map(normalizeStaff);
-        set('staff', staff);
-        if(cb) cb(staff);
+        if(cb) cb(staff, null);
         return staff;
       })
       .catch(function(err){
         console.error(err);
-        var fallback = get('staff');
-        if(cb) cb(fallback);
-        return fallback;
+        if(cb) cb([], err);
+        throw err;
       });
   }
 
   function saveStaff(data, id){
     var client = getSupabaseClient();
-    if(!client){
-      var list = get('staff');
-      if(id){
-        list = list.map(function(s){ return s.id === id ? Object.assign({}, s, data) : s; });
-      } else {
-        data.id = data.id || 'S' + String(Date.now()).slice(-6);
-        list.push(data);
-      }
-      set('staff', list);
-      return Promise.resolve(list);
-    }
+    if(!client){ return Promise.reject(noSupabaseError()); }
 
     var payload = Object.assign({}, data, { updated_at: new Date().toISOString() });
     if(id){
@@ -250,11 +214,7 @@ var ZH = (function(){
 
   function deleteStaff(id){
     var client = getSupabaseClient();
-    if(!client){
-      var list = get('staff').filter(function(s){ return s.id !== id; });
-      set('staff', list);
-      return Promise.resolve(list);
-    }
+    if(!client){ return Promise.reject(noSupabaseError()); }
 
     return client.from('staff')
       .delete()
@@ -262,6 +222,139 @@ var ZH = (function(){
       .then(function(res){
         if(res.error) throw res.error;
         return loadStaff();
+      });
+  }
+
+  function normalizeResult(row){
+    return {
+      id: row.id || '',
+      studentName: row.student_name || '',
+      admissionNo: row.admission_no || '',
+      portalPin: row.portal_pin || '',
+      className: row.class_name || '',
+      session: row.session || '',
+      term: row.term || '',
+      subjects: row.subjects || [],
+      teacherRemark: row.teacher_remark || '',
+      principalRemark: row.principal_remark || '',
+      status: row.status || 'draft',
+      dateCreated: row.date_created || ''
+    };
+  }
+
+  function denormalizeResult(data){
+    return {
+      student_name: data.studentName,
+      admission_no: data.admissionNo,
+      portal_pin: data.portalPin,
+      class_name: data.className,
+      session: data.session,
+      term: data.term,
+      subjects: data.subjects,
+      teacher_remark: data.teacherRemark,
+      principal_remark: data.principalRemark,
+      status: data.status,
+      date_created: data.dateCreated
+    };
+  }
+
+  function loadResults(cb){
+    var client = getSupabaseClient();
+    if(!client){
+      var err = noSupabaseError();
+      if(cb) cb([], err);
+      return Promise.reject(err);
+    }
+    return client.from('results')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(function(res){
+        if(res.error) throw res.error;
+        var results = (res.data || []).map(normalizeResult);
+        if(cb) cb(results, null);
+        return results;
+      })
+      .catch(function(err){
+        console.error(err);
+        if(cb) cb([], err);
+        throw err;
+      });
+  }
+
+  function saveResult(data, id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    var payload = denormalizeResult(data);
+    payload.updated_at = new Date().toISOString();
+    if(id){
+      return client.from('results')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .then(function(res){
+          if(res.error) throw res.error;
+          return loadResults();
+        });
+    }
+
+    payload.id = data.id || 'R' + String(Date.now()).slice(-6);
+    payload.created_at = new Date().toISOString();
+    return client.from('results')
+      .insert(payload)
+      .select()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadResults();
+      });
+  }
+
+  function deleteResult(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    return client.from('results')
+      .delete()
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadResults();
+      });
+  }
+
+  function loadSiteContent(key, cb){
+    var client = getSupabaseClient();
+    if(!client){
+      var err = noSupabaseError();
+      if(cb) cb(null, err);
+      return Promise.reject(err);
+    }
+    return client.from('site_content')
+      .select('*')
+      .eq('key', key)
+      .maybeSingle()
+      .then(function(res){
+        if(res.error) throw res.error;
+        var value = res.data ? res.data.value : null;
+        if(cb) cb(value, null);
+        return value;
+      })
+      .catch(function(err){
+        console.error(err);
+        if(cb) cb(null, err);
+        throw err;
+      });
+  }
+
+  function saveSiteContent(key, value){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    return client.from('site_content')
+      .upsert({ key: key, value: value, updated_at: new Date().toISOString() })
+      .then(function(res){
+        if(res.error) throw res.error;
+        return value;
       });
   }
 
@@ -280,7 +373,7 @@ var ZH = (function(){
     var logoutBtn = document.getElementById('logoutBtn');
     if(logoutBtn){
       logoutBtn.addEventListener('click', function(){
-        signOut().then(function(){ window.location.href = 'login.html'; });
+        signOut().then(function(){ window.location.href = 'Login.html'; });
       });
     }
     var u = currentUser();
@@ -298,7 +391,10 @@ var ZH = (function(){
     var icon = type === 'danger'
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-    el.innerHTML = icon + '<span>' + msg + '</span>';
+    el.innerHTML = icon;
+    var msgSpan = document.createElement('span');
+    msgSpan.textContent = msg;
+    el.appendChild(msgSpan);
     wrap.appendChild(el);
     requestAnimationFrame(function(){ el.classList.add('show'); });
     setTimeout(function(){
@@ -328,5 +424,13 @@ var ZH = (function(){
     document.getElementById('confirmCancelBtn').onclick = close;
   }
 
-  return { seed:seed, requireAuth:requireAuth, currentUser:currentUser, get:get, set:set, loadStaff:loadStaff, saveStaff:saveStaff, deleteStaff:deleteStaff, initials:initials, initChrome:initChrome, toast:toast, confirmAction:confirmAction, KEYS:KEYS, initAuth:initAuth, isAuthenticated:isAuthenticated, signIn:signIn, signOut:signOut };
+  return {
+    requireAuth:requireAuth, currentUser:currentUser,
+    loadStaff:loadStaff, saveStaff:saveStaff, deleteStaff:deleteStaff,
+    loadResults:loadResults, saveResult:saveResult, deleteResult:deleteResult,
+    loadSiteContent:loadSiteContent, saveSiteContent:saveSiteContent,
+    initials:initials, initChrome:initChrome, toast:toast, confirmAction:confirmAction,
+    KEYS:KEYS, initAuth:initAuth, isAuthenticated:isAuthenticated, signIn:signIn, signOut:signOut,
+    escapeHtml:escapeHtml
+  };
 })();

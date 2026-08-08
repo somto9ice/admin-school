@@ -64,8 +64,10 @@
   </style>
 </head>
 <body>
-  <a href="dashboard.html" style="text-decoration:none;color:#2563eb;font-size:17px;margin-bottom:20px;display:inline-block; margin-top: 40px;">&larr; Back to Dashboard</a>
-  <div class="page">
+  <header>
+    <a href="dashboard.html" style="text-decoration:none;color:#2563eb;font-size:17px;margin-bottom:20px;display:inline-block; margin-top: 40px;">&larr; Back to Dashboard</a>
+  </header>
+  <main class="page">
     <h1>Staff Attendance Log</h1>
     <div class="filters">
       <input id="nameFilter" type="text" placeholder="Filter by name">
@@ -87,8 +89,22 @@
         </tr>
       </tbody>
     </table>
-  </div>
+  </main>
 
+  <script>
+    window.ZH_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
+      authDomain: "admin-login-portal.firebaseapp.com",
+      projectId: "admin-login-portal",
+      storageBucket: "admin-login-portal.firebasestorage.app",
+      messagingSenderId: "124588284310",
+      appId: "1:124588284310:web:c0113479f371a4b813a5b7",
+      measurementId: "G-EBEFTCDBZ5"
+    };
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
+  <script src="assets/admin.js"></script>
   <script>
     const STORAGE_KEY = 'zh_staff_sessions';
 
@@ -138,8 +154,8 @@
 
       tbody.innerHTML = sessions.map(function (session) {
         return '<tr>' +
-          '<td>' + (session.staffId || '—') + '</td>' +
-          '<td>' + (session.name || 'Unknown Staff') + '</td>' +
+          '<td>' + ZH.escapeHtml(session.staffId || '—') + '</td>' +
+          '<td>' + ZH.escapeHtml(session.name || 'Unknown Staff') + '</td>' +
           '<td>' + formatDate(session.clockedIn) + '</td>' +
           '<td>' + formatTime(session.clockedIn) + '</td>' +
           '<td>' + formatTime(session.clockedOut) + '</td>' +
@@ -148,17 +164,19 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      ['nameFilter', 'dateFilter'].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('input', renderTable);
-          el.addEventListener('change', renderTable);
-        }
+      ZH.requireAuth().then(function (ok) {
+        if (!ok) { return; }
+        ['nameFilter', 'dateFilter'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', renderTable);
+            el.addEventListener('change', renderTable);
+          }
+        });
+        renderTable();
+        window.addEventListener('storage', renderTable);
       });
-      renderTable();
     });
-
-    window.addEventListener('storage', renderTable);
   </script>
 </body>
 </html>

@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Staff Clock-in/Clock-out</title>
-</head>
 <style>
 * {
   box-sizing: border-box;
@@ -114,8 +113,9 @@ button:active {
   to { transform: rotate(360deg); }
 }
 </style>
+</head>
 <body>
-  <div class="background">
+  <main class="background">
     <div class="container">
       <h2><span>Welcome, Staff! <small>Clock-in/Clock-out System</small></span></h2>
       <input type="text" id="staffId" placeholder="Enter Staff ID">
@@ -126,7 +126,7 @@ button:active {
     <div id="overlay" aria-hidden="true">
       <div class="spinner" role="status" aria-label="Loading"></div>
     </div>
-  </div>
+  </main>
 </body>
 <script>
   const STORAGE_KEY = 'zh_staff_sessions';
