@@ -2,134 +2,8 @@
 
 var ZH = (function(){
 
-  var KEYS = { auth:'zh_admin_auth', user:'zh_admin_user', remember:'zh_admin_remember' };
-  var FIREBASE_CONFIG = Object.assign({
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: ''
-  }, window.ZH_FIREBASE_CONFIG || {});
-  var firebaseApp = null;
-  var firebaseAuth = null;
   var supabaseClient = null;
-
-  function isFirebaseConfigured(){
-    return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.authDomain && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
-  }
-
-  function initializeFirebase(){
-    if(!window.firebase || !window.firebase.apps){ return false; }
-    if(!firebaseApp){
-      try{
-        if(window.firebase.apps.length){
-          firebaseApp = window.firebase.apps[0];
-        }else{
-          firebaseApp = window.firebase.initializeApp(FIREBASE_CONFIG);
-        }
-      }catch(e){
-        firebaseApp = window.firebase.apps[0] || null;
-      }
-    }
-    if(!firebaseAuth && firebaseApp){
-      firebaseAuth = window.firebase.auth();
-    }
-    return !!firebaseAuth;
-  }
-
-  function persistUser(user, remember){
-    var profile = {
-      name: user && user.displayName ? user.displayName : 'Admin User',
-      email: user && user.email ? user.email : ''
-    };
-    if(user){
-      if(remember){
-        localStorage.setItem(KEYS.remember, 'true');
-      } else {
-        localStorage.removeItem(KEYS.remember);
-      }
-      sessionStorage.setItem(KEYS.auth, 'true');
-      sessionStorage.setItem(KEYS.user, JSON.stringify(profile));
-    } else {
-      localStorage.removeItem(KEYS.remember);
-      sessionStorage.removeItem(KEYS.auth);
-      sessionStorage.removeItem(KEYS.user);
-    }
-    return profile;
-  }
-
-  function initAuth(){
-    var authReady = Promise.resolve();
-    if(isFirebaseConfigured() && window.firebase){
-      authReady = new Promise(function(resolve){
-        if(!initializeFirebase()){
-          resolve(false);
-          return;
-        }
-        firebaseAuth.onAuthStateChanged(function(user){
-          if(user){
-            var remember = localStorage.getItem(KEYS.remember) === 'true';
-            persistUser(user, remember);
-          }else{
-            sessionStorage.removeItem(KEYS.auth);
-            sessionStorage.removeItem(KEYS.user);
-          }
-          resolve(!!user);
-        });
-      });
-    }
-    return authReady;
-  }
-
-  function isAuthenticated(){
-    if(!firebaseAuth){ return sessionStorage.getItem(KEYS.auth) === 'true'; }
-    return !!firebaseAuth.currentUser;
-  }
-
-  function signIn(email, password, remember){
-    return new Promise(function(resolve, reject){
-      if(!isFirebaseConfigured() || !initializeFirebase()){
-        reject(new Error('Firebase Auth is unavailable. Please check the web config.'));
-        return;
-      }
-      firebaseAuth.signInWithEmailAndPassword(email, password)
-        .then(function(result){ resolve(persistUser(result.user, remember)); })
-        .catch(function(err){ reject(err); });
-    });
-  }
-
-  function signOut(){
-    return new Promise(function(resolve){
-      if(firebaseAuth){
-        firebaseAuth.signOut().catch(function(){}).finally(function(){
-          persistUser(null, false);
-          resolve();
-        });
-        return;
-      }
-      persistUser(null, false);
-      resolve();
-    });
-  }
-
-  function requireAuth(){
-    return initAuth().then(function(){
-      if(!isAuthenticated()){
-        window.location.href = 'Login.html';
-        return false;
-      }
-      return true;
-    });
-  }
-
-  function currentUser(){
-    try{ return JSON.parse(sessionStorage.getItem(KEYS.user)) || {name:'Admin User', email:'admin@somtonicedigitalcollege.edu.ng'}; }
-    catch(e){ return {name:'Admin User', email:'admin@somtonicedigitalcollege.edu.ng'}; }
-  }
-
-  function escapeHtml(str){
-    var map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
-    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){ return map[c]; });
-  }
+  var currentSession = null;
 
   function getSupabaseClient(){
     if(!window.ZH_SUPABASE_URL || !window.ZH_SUPABASE_ANON_KEY){ return null; }
@@ -142,6 +16,91 @@ var ZH = (function(){
       }
     }
     return supabaseClient;
+  }
+
+  function initAuth(){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.resolve(false); }
+    return client.auth.getSession().then(function(res){
+      currentSession = res.data ? res.data.session : null;
+      client.auth.onAuthStateChange(function(event, session){
+        currentSession = session;
+      });
+      return !!currentSession;
+    });
+  }
+
+  function isAuthenticated(){
+    return !!currentSession;
+  }
+
+  function isAdmin(){
+    var user = currentSession && currentSession.user;
+    return !!(user && user.app_metadata && user.app_metadata.role === 'admin');
+  }
+
+  function signIn(email, password){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(new Error('Supabase is not configured. Please check the web config.')); }
+    return client.auth.signInWithPassword({ email: email, password: password })
+      .then(function(res){
+        if(res.error) throw res.error;
+        currentSession = res.data.session;
+        return currentUser();
+      });
+  }
+
+  function signOut(){
+    var client = getSupabaseClient();
+    if(!client){ currentSession = null; return Promise.resolve(); }
+    return client.auth.signOut().catch(function(){}).then(function(){
+      currentSession = null;
+    });
+  }
+
+  function resetPassword(email){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(new Error('Supabase is not configured.')); }
+    return client.auth.resetPasswordForEmail(email).then(function(res){
+      if(res.error) throw res.error;
+    });
+  }
+
+  function requireAuth(redirectTo){
+    return initAuth().then(function(){
+      if(!isAuthenticated()){
+        window.location.href = redirectTo || 'Login.html';
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function requireAdmin(redirectTo){
+    return initAuth().then(function(){
+      if(!isAdmin()){
+        var wasSignedIn = isAuthenticated();
+        var go = function(){ window.location.href = redirectTo || 'Login.html'; };
+        if(wasSignedIn){ signOut().then(go); } else { go(); }
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function currentUser(){
+    var user = currentSession && currentSession.user;
+    if(!user){ return {name:'Admin User', email:'admin@somtonicedigitalcollege.edu.ng'}; }
+    var meta = user.user_metadata || {};
+    return {
+      name: meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Admin User'),
+      email: user.email || ''
+    };
+  }
+
+  function escapeHtml(str){
+    var map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){ return map[c]; });
   }
 
   function normalizeStaff(row){
@@ -322,6 +281,93 @@ var ZH = (function(){
       });
   }
 
+  function normalizeAnnouncement(row){
+    return {
+      id: row.id || '',
+      title: row.title || '',
+      body: row.body || '',
+      date: row.announcement_date || '',
+      linkText: row.link_text || '',
+      linkUrl: row.link_url || '',
+      status: row.status || 'published'
+    };
+  }
+
+  function denormalizeAnnouncement(data){
+    return {
+      title: data.title,
+      body: data.body,
+      announcement_date: data.date,
+      link_text: data.linkText,
+      link_url: data.linkUrl,
+      status: data.status
+    };
+  }
+
+  function loadAnnouncements(cb){
+    var client = getSupabaseClient();
+    if(!client){
+      var err = noSupabaseError();
+      if(cb) cb([], err);
+      return Promise.reject(err);
+    }
+    return client.from('announcements')
+      .select('*')
+      .order('announcement_date', { ascending: false })
+      .then(function(res){
+        if(res.error) throw res.error;
+        var announcements = (res.data || []).map(normalizeAnnouncement);
+        if(cb) cb(announcements, null);
+        return announcements;
+      })
+      .catch(function(err){
+        console.error(err);
+        if(cb) cb([], err);
+        throw err;
+      });
+  }
+
+  function saveAnnouncement(data, id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    var payload = denormalizeAnnouncement(data);
+    payload.updated_at = new Date().toISOString();
+    if(id){
+      return client.from('announcements')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .then(function(res){
+          if(res.error) throw res.error;
+          return loadAnnouncements();
+        });
+    }
+
+    payload.id = data.id || 'AN' + String(Date.now()).slice(-6);
+    payload.created_at = new Date().toISOString();
+    return client.from('announcements')
+      .insert(payload)
+      .select()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadAnnouncements();
+      });
+  }
+
+  function deleteAnnouncement(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    return client.from('announcements')
+      .delete()
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadAnnouncements();
+      });
+  }
+
   function loadSiteContent(key, cb){
     var client = getSupabaseClient();
     if(!client){
@@ -425,12 +471,15 @@ var ZH = (function(){
   }
 
   return {
-    requireAuth:requireAuth, currentUser:currentUser,
+    currentUser:currentUser,
     loadStaff:loadStaff, saveStaff:saveStaff, deleteStaff:deleteStaff,
     loadResults:loadResults, saveResult:saveResult, deleteResult:deleteResult,
+    loadAnnouncements:loadAnnouncements, saveAnnouncement:saveAnnouncement, deleteAnnouncement:deleteAnnouncement,
     loadSiteContent:loadSiteContent, saveSiteContent:saveSiteContent,
     initials:initials, initChrome:initChrome, toast:toast, confirmAction:confirmAction,
-    KEYS:KEYS, initAuth:initAuth, isAuthenticated:isAuthenticated, signIn:signIn, signOut:signOut,
+    initAuth:initAuth, isAuthenticated:isAuthenticated, isAdmin:isAdmin,
+    requireAuth:requireAuth, requireAdmin:requireAdmin,
+    signIn:signIn, signOut:signOut, resetPassword:resetPassword,
     escapeHtml:escapeHtml
   };
 })();

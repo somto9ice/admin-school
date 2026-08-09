@@ -24,6 +24,7 @@
       <a href="results.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Result Management</a>
       <a href="attendanc.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Staff Attendance</a>
       <a href="settings.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="announcements.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8 13 21h-2l-2-4"/></svg>Announcements</a>
 
       <div class="sidebar-section-label">Future Modules</div>
 
@@ -139,21 +140,10 @@
 <script>
   window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
   window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
-  window.ZH_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
-    authDomain: "admin-login-portal.firebaseapp.com",
-    projectId: "admin-login-portal",
-    storageBucket: "admin-login-portal.firebasestorage.app",
-    messagingSenderId: "124588284310",
-    appId: "1:124588284310:web:c0113479f371a4b813a5b7",
-    measurementId: "G-EBEFTCDBZ5"
-  };
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
 <script src="assets/admin.js"></script>
 <script>
-  ZH.requireAuth().then(function(ok){
+  ZH.requireAdmin().then(function(ok){
   if(!ok){ return; }
   ZH.initChrome();
 

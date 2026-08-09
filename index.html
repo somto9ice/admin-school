@@ -154,25 +154,35 @@
   /* ============ HERO ============ */
   .hero{
     position:relative;min-height:100vh;display:flex;align-items:flex-end;
-    background:
-      linear-gradient(180deg, rgba(6,15,30,.55) 0%, rgba(6,15,30,.72) 55%, rgba(6,15,30,.94) 100%),
-      url('imgs/hero.png') center/cover no-repeat;
-    background-attachment:scroll;
-    background-size:cover;
+    background-color:var(--navy);
     color:var(--white);
+    overflow:hidden;
   }
-  .hero-content{position:relative;padding:170px 0 130px;width:100%;}
-  .hero-content .eyebrow{color:var(--gold-light);}
+  .hero-bg{position:absolute;inset:0;z-index:0;}
+  .hero-bg-layer{
+    position:absolute;inset:0;
+    background-size:cover;background-position:center;background-repeat:no-repeat;
+    opacity:0;
+    transition:opacity 1.4s ease;
+  }
+  .hero-bg-layer.active{opacity:1;}
+  .hero::before{
+    content:'';position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg, rgba(6,15,30,.55) 0%, rgba(6,15,30,.72) 55%, rgba(6,15,30,.94) 100%);
+  }
+  .hero-content{position:relative;z-index:2;padding:170px 0 130px;width:100%;}
+  .hero-content .eyebrow{color:var(--gold-light);padding-left:4px;}
   .hero-content h1{
     font-size:clamp(38px,6.6vw,78px);
     color:var(--white);font-weight:600;margin-top:18px;max-width:16ch;
     letter-spacing:-0.01em;
+    padding-left:4px;
   }
-  .hero-sub-wrap{height:34px;overflow:hidden;margin-top:22px;max-width:640px;}
+  .hero-sub-wrap{height:34px;overflow:hidden;margin-top:22px;max-width:640px;padding-left:4px;}
   .hero-sub{font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,.88);font-weight:500;}
   .hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:44px;}
   .hero-scroll-hint{
-    position:absolute;bottom:26px;right:24px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    position:absolute;bottom:26px;right:24px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
     color:rgba(255,255,255,.7);font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
   }
   .hero-scroll-hint .line{width:1px;height:34px;background:linear-gradient(var(--gold-light),transparent);animation:scrollLine 1.8s infinite;}
@@ -518,6 +528,7 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="home">
+  <div class="hero-bg" id="heroBg"></div>
   <div class="wrap hero-content">
     <span class="eyebrow" id="heroEyebrow">SomtoNice Digital College · Est. 2010</span>
     <h1 id="heroHeadline">Building Future Leaders</h1>
@@ -531,6 +542,55 @@
   </div>
   <div class="hero-scroll-hint"><span>Scroll</span><span class="line"></span></div>
 </section>
+
+<script>
+  // Builds/rotates the fading hero background carousel. Shared by the instant
+  // cache-apply pass below and the live Supabase-backed refresh further down,
+  // so both agree on one carousel timer instead of racing each other.
+  window.applyHeroBackgrounds = function(images){
+    var bgWrap = document.getElementById('heroBg');
+    if(!bgWrap) return;
+    var list = (images && images.length) ? images : ['imgs/hero.png'];
+    bgWrap.innerHTML = '';
+    list.forEach(function(src, i){
+      var layer = document.createElement('div');
+      layer.className = 'hero-bg-layer' + (i === 0 ? ' active' : '');
+      layer.style.backgroundImage = "url('" + String(src).replace(/'/g, "%27") + "')";
+      bgWrap.appendChild(layer);
+    });
+    if(window.__heroCarouselTimer){ clearInterval(window.__heroCarouselTimer); window.__heroCarouselTimer = null; }
+    if(list.length > 1){
+      var idx = 0;
+      window.__heroCarouselTimer = setInterval(function(){
+        var layers = bgWrap.querySelectorAll('.hero-bg-layer');
+        if(!layers.length) return;
+        layers[idx].classList.remove('active');
+        idx = (idx + 1) % layers.length;
+        layers[idx].classList.add('active');
+      }, 6000);
+    }
+  };
+
+  // Apply the last-known hero content instantly from cache, before the page
+  // finishes loading and before the (async) Supabase fetch further down
+  // resolves — avoids a visible flash of the default hero content.
+  (function(){
+    try{
+      var cached = JSON.parse(localStorage.getItem('zh_hero_cache') || 'null');
+      if(!cached) return;
+      if(cached.eyebrow) document.getElementById('heroEyebrow').textContent = cached.eyebrow;
+      if(cached.headline) document.getElementById('heroHeadline').textContent = cached.headline;
+      var pBtn = document.getElementById('heroPrimaryBtn');
+      if(cached.primaryBtnText) pBtn.textContent = cached.primaryBtnText;
+      if(cached.primaryBtnLink) pBtn.setAttribute('href', cached.primaryBtnLink);
+      var sBtn = document.getElementById('heroSecondaryBtn');
+      if(cached.secondaryBtnText) sBtn.textContent = cached.secondaryBtnText;
+      if(cached.secondaryBtnLink) sBtn.setAttribute('href', cached.secondaryBtnLink);
+      var cachedImages = cached.backgroundImages || (cached.backgroundImage ? [cached.backgroundImage] : []);
+      if(cachedImages.length){ window.applyHeroBackgrounds(cachedImages); }
+    }catch(e){}
+  })();
+</script>
 
 <div class="adire-divider">
   <svg viewBox="0 0 400 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -554,28 +614,7 @@
       <p class="lead">Important notices, event dates and school updates from administration.</p>
     </div>
 
-    <div class="ann-grid">
-      <article class="announce-card reveal">
-        <time datetime="2026-08-01">Aug 1, 2026</time>
-        <h4>Term Break Schedule Released</h4>
-        <p>Term break will begin on August 12. Boarding students should check the parent portal for departure times.</p>
-        <a href="#" class="btn btn-outline">Read</a>
-      </article>
-
-      <article class="announce-card reveal">
-        <time datetime="2026-07-20">Jul 20, 2026</time>
-        <h4>Parents' Evening — RSVP</h4>
-        <p>Join us for Parents' Evening on September 3. Please RSVP using the form sent to your email.</p>
-        <a href="#" class="btn btn-outline">RSVP</a>
-      </article>
-
-      <article class="announce-card reveal">
-        <time datetime="2026-07-10">Jul 10, 2026</time>
-        <h4>New Transport Routes</h4>
-        <p>We have added two new bus routes for the upcoming term — check the transport page for maps and pickup times.</p>
-        <a href="#" class="btn btn-outline">Details</a>
-      </article>
-    </div>
+    <div class="ann-grid" id="announcementsGrid"></div>
   </div>
 </section>
 
@@ -996,6 +1035,14 @@
 <script src="admin/assets/admin.js"></script>
 <script>
 (function(){
+  // ---------- scroll reveal (set up first so dynamically-inserted cards can be observed too) ----------
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
   var staffGrid = document.getElementById('staffGrid');
   function renderPublicStaff(items){
     if(!staffGrid) return;
@@ -1005,6 +1052,7 @@
       empty.className = 'staff-card reveal';
       empty.innerHTML = '<div class="staff-info"><h4>No staff added yet.</h4></div>';
       staffGrid.appendChild(empty);
+      io.observe(empty);
       return;
     }
 
@@ -1015,15 +1063,55 @@
         '<div class="staff-photo"><img class="lazy-img" loading="lazy" src="' + ZH.escapeHtml(s.photo || 'imgs/leader 4.png') + '" alt="' + ZH.escapeHtml(s.name) + '"></div>' +
         '<div class="staff-info"><h4>' + ZH.escapeHtml(s.name) + '</h4><div class="dept">' + ZH.escapeHtml(s.department) + '</div><div class="qual">' + ZH.escapeHtml(s.qualification) + '</div></div>';
       staffGrid.appendChild(card);
+      io.observe(card);
     });
   }
 
-  ZH.loadStaff(function(staff){ renderPublicStaff(staff); });
+  ZH.loadStaff(function(staff, err){
+    renderPublicStaff(staff);
+    if(err){ console.error('Could not load staff from Supabase:', err); }
+  }).catch(function(){});
+
+  // ---------- announcements (admin-editable, from Supabase) ----------
+  var announcementsGrid = document.getElementById('announcementsGrid');
+  var announcementsSection = document.getElementById('announcements');
+  function renderAnnouncements(items){
+    if(!announcementsGrid || !announcementsSection) return;
+    var published = (items || []).filter(function(a){ return a.status === 'published'; });
+    if(!published.length){
+      announcementsSection.style.display = 'none';
+      return;
+    }
+    announcementsSection.style.display = '';
+    announcementsGrid.innerHTML = '';
+    published.forEach(function(a){
+      var card = document.createElement('article');
+      card.className = 'announce-card reveal';
+      var dateLabel = '';
+      if(a.date){
+        var d = new Date(a.date + 'T00:00:00');
+        if(!isNaN(d.getTime())){ dateLabel = d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
+      }
+      card.innerHTML =
+        (dateLabel ? '<time datetime="' + ZH.escapeHtml(a.date) + '">' + ZH.escapeHtml(dateLabel) + '</time>' : '') +
+        '<h4>' + ZH.escapeHtml(a.title) + '</h4>' +
+        '<p>' + ZH.escapeHtml(a.body) + '</p>' +
+        (a.linkText ? '<a href="' + ZH.escapeHtml(a.linkUrl || '#') + '" class="btn btn-outline">' + ZH.escapeHtml(a.linkText) + '</a>' : '');
+      announcementsGrid.appendChild(card);
+      io.observe(card);
+    });
+  }
+
+  ZH.loadAnnouncements(function(announcements, err){
+    renderAnnouncements(announcements);
+    if(err){ console.error('Could not load announcements from Supabase:', err); }
+  }).catch(function(){});
 
   // ---------- hero content (admin-editable, from Supabase) ----------
   var defaultHeroSubs = ["Raising Tomorrow's Leaders","Academic Excellence With Character","Preparing Students For Global Success","Building Leaders Through Discipline","Knowledge · Integrity · Excellence"];
   ZH.loadSiteContent('hero', function(hero, err){
     if(err || !hero){ hero = {}; }
+    else { try{ localStorage.setItem('zh_hero_cache', JSON.stringify(hero)); }catch(e){} }
     if(hero.eyebrow) document.getElementById('heroEyebrow').textContent = hero.eyebrow;
     if(hero.headline) document.getElementById('heroHeadline').textContent = hero.headline;
     var heroPrimaryBtn = document.getElementById('heroPrimaryBtn');
@@ -1032,10 +1120,8 @@
     var heroSecondaryBtn = document.getElementById('heroSecondaryBtn');
     if(hero.secondaryBtnText) heroSecondaryBtn.textContent = hero.secondaryBtnText;
     if(hero.secondaryBtnLink) heroSecondaryBtn.setAttribute('href', hero.secondaryBtnLink);
-    if(hero.backgroundImage){
-      document.getElementById('home').style.backgroundImage =
-        "linear-gradient(180deg, rgba(6,15,30,.55) 0%, rgba(6,15,30,.72) 55%, rgba(6,15,30,.94) 100%), url('" + hero.backgroundImage.replace(/'/g, "%27") + "')";
-    }
+    var heroImages = hero.backgroundImages || (hero.backgroundImage ? [hero.backgroundImage] : []);
+    if(heroImages.length){ window.applyHeroBackgrounds(heroImages); }
 
     var subs = (hero.subheadings && hero.subheadings.length) ? hero.subheadings : defaultHeroSubs;
     var subEl = document.getElementById('heroSub');
@@ -1051,7 +1137,7 @@
         subEl.style.transform = 'translateY(0)';
       }, 400);
     }, 4200);
-  });
+  }).catch(function(){});
 
   // ---------- nav scroll state ----------
   var nav = document.getElementById('siteNav');
@@ -1070,15 +1156,6 @@
   document.getElementById('closePanel').addEventListener('click', closePanel);
   scrim.addEventListener('click', closePanel);
   panel.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closePanel); });
-
-  // ---------- scroll reveal ----------
-  var revealEls = document.querySelectorAll('.reveal');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, {threshold:0.15});
-  revealEls.forEach(function(el){ io.observe(el); });
 
   // ---------- animated counters ----------
   var counters = document.querySelectorAll('.stat-num');

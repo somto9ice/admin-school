@@ -30,6 +30,11 @@
   .demo-hint strong{color:var(--navy);}
   .err-msg{background:var(--danger-tint);color:var(--danger);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:18px;display:none;}
   .err-msg.show{display:block;}
+  .password-field{position:relative;}
+  .password-field input{padding-right:42px;}
+  .password-toggle{position:absolute;top:50%;right:6px;transform:translateY(-50%);background:none;border:none;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--gray);cursor:pointer;border-radius:8px;}
+  .password-toggle:hover{color:var(--navy);background:var(--blue-tint);}
+  .password-toggle svg{width:18px;height:18px;}
   .back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gray);margin-top:26px;}
   .back-link svg{width:14px;height:14px;}
   @media (max-width:900px){ .login-shell{grid-template-columns:1fr;} .login-visual{display:none;} }
@@ -64,10 +69,14 @@
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input id="password" type="password" required placeholder="ENTER YOUR PASSWORD">
+          <div class="password-field">
+            <input id="password" type="password" required placeholder="ENTER YOUR PASSWORD">
+            <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div class="between-row">
-          <label class="checkbox-row"><input type="checkbox" id="rememberMe" checked> Remember me</label>
           <a href="#" id="forgotLink">Forgot password?</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log In</button>
@@ -76,7 +85,7 @@
       <!-- <div class="demo-hint"><strong>Demo mode:</strong> this is a frontend-only demo — any email and password will log you in. No real authentication is connected yet.</div> -->
 
 
-        <a href="clockin-clockout.html" class="btn clockin btn-primary btn-block" id="staff_LoginBtn">Clock In As Staff</a>
+        <a href="StaffLogin.html" class="btn clockin btn-primary btn-block" id="staff_LoginBtn">Clock In As Staff</a>
             <a href="../index.html" class="back-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         Back to school website
@@ -87,30 +96,26 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  window.ZH_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
-    authDomain: "admin-login-portal.firebaseapp.com",
-    projectId: "admin-login-portal",
-    storageBucket: "admin-login-portal.firebasestorage.app",
-    messagingSenderId: "124588284310",
-    appId: "1:124588284310:web:c0113479f371a4b813a5b7",
-    measurementId: "G-EBEFTCDBZ5"
-  };
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
 <script src="assets/admin.js"></script>
 <script>
-  sessionStorage.removeItem(ZH.KEYS.auth);
-  sessionStorage.removeItem(ZH.KEYS.user);
-
-  var rememberMe = document.getElementById('rememberMe');
-  var savedRemember = localStorage.getItem(ZH.KEYS.remember) === 'true';
-  if(rememberMe){ rememberMe.checked = savedRemember; }
-
   ZH.initAuth().then(function(){
-    if(ZH.isAuthenticated() && savedRemember){ window.location.href = 'dashboard.html'; }
+    if(ZH.isAdmin()){ window.location.href = 'dashboard.html'; }
+  });
+
+  var passwordInput = document.getElementById('password');
+  var togglePasswordBtn = document.getElementById('togglePassword');
+  var eyeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var eyeOffIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.4 19.4 0 0 1 4.22-5.94M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 8 11 8a19.5 19.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+  togglePasswordBtn.addEventListener('click', function(){
+    var showing = passwordInput.type === 'text';
+    passwordInput.type = showing ? 'password' : 'text';
+    togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    togglePasswordBtn.innerHTML = showing ? eyeIcon : eyeOffIcon;
   });
 
   document.getElementById('loginForm').addEventListener('submit', function(e){
@@ -123,14 +128,23 @@
     var btn = document.getElementById('loginBtn');
     btn.disabled = true;
     btn.textContent = 'Signing in…';
-    ZH.signIn(email, pass, rememberMe.checked)
+    ZH.signIn(email, pass)
       .then(function(){
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
+        if(!ZH.isAdmin()){
+          return ZH.signOut().then(function(){
+            btn.disabled = false;
+            btn.textContent = 'Log In';
+            var message = 'This account does not have admin access.';
+            errMsg.textContent = message;
+            errMsg.classList.add('show');
+            ZH.toast(message, 'danger');
+          });
+        }
         window.location.href = 'dashboard.html';
       })
       .catch(function(err){
-        document.getElementById('email').value = '';
         document.getElementById('password').value = '';
         btn.disabled = false;
         btn.textContent = 'Log In';
@@ -143,7 +157,14 @@
 
   document.getElementById('forgotLink').addEventListener('click', function(e){
     e.preventDefault();
-    ZH.toast('Password reset is supported once Firebase Auth is configured for your project.', 'danger');
+    var email = document.getElementById('email').value.trim();
+    if(!email){
+      ZH.toast('Enter your email above first, then click "Forgot password?" again.', 'danger');
+      return;
+    }
+    ZH.resetPassword(email)
+      .then(function(){ ZH.toast('Password reset email sent — check your inbox.'); })
+      .catch(function(err){ ZH.toast(err && err.message ? err.message : 'Could not send reset email.', 'danger'); });
   });
 </script>
 </body>

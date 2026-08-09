@@ -91,19 +91,11 @@
     </table>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    window.ZH_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
-      authDomain: "admin-login-portal.firebaseapp.com",
-      projectId: "admin-login-portal",
-      storageBucket: "admin-login-portal.firebasestorage.app",
-      messagingSenderId: "124588284310",
-      appId: "1:124588284310:web:c0113479f371a4b813a5b7",
-      measurementId: "G-EBEFTCDBZ5"
-    };
+    window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+    window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
   </script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
   <script src="assets/admin.js"></script>
   <script>
     const STORAGE_KEY = 'zh_staff_sessions';
@@ -164,7 +156,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      ZH.requireAuth().then(function (ok) {
+      ZH.requireAdmin().then(function (ok) {
         if (!ok) { return; }
         ['nameFilter', 'dateFilter'].forEach(function (id) {
           const el = document.getElementById(id);

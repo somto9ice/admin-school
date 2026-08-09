@@ -24,8 +24,8 @@
       <a href="results.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Result Management</a>
       <a href="attendanc.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Staff Attendance</a>
       <a href="settings.html" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      <a href="announcements.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8 13 21h-2l-2-4"/></svg>Announcements</a>
       <div class="sidebar-section-label">Future Modules</div>
-      <a href="#" class="soon">Attendance<span class="tag-soon">Soon</span></a>
       <a href="#" class="soon">Fee Payments<span class="tag-soon">Soon</span></a>
       <a href="#" class="soon">CBT Exams<span class="tag-soon">Soon</span></a>
       <a href="#" class="soon">Parent Portal<span class="tag-soon">Soon</span></a>
@@ -77,17 +77,13 @@
           <div class="desc">These control the big banner at the top of the public homepage.</div>
 
           <div class="field">
-            <label>Background Image <span class="hint">(upload from your device, or paste an image URL — leave blank to keep the default)</span></label>
-            <div style="display:flex;gap:14px;align-items:center;">
-              <div class="photo-preview hero-photo-preview" id="heroPhotoPreview">?</div>
-              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-                <input id="heroBackgroundImage" placeholder="https://example.com/hero.jpg">
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                  <input type="file" id="heroPhotoFile" accept="image/*" style="display:none;">
-                  <button type="button" class="btn btn-outline btn-sm" id="heroPhotoUploadBtn">Upload from device</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="heroPhotoClearBtn">Use default image</button>
-                </div>
-              </div>
+            <label>Background Images <span class="hint">(the homepage banner fades between these — add one or more; leave empty to keep the default image)</span></label>
+            <div class="hero-bg-list" id="heroBgList"></div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+              <input type="file" id="heroPhotoFile" accept="image/*" multiple style="display:none;">
+              <button type="button" class="btn btn-outline btn-sm" id="heroPhotoUploadBtn">Upload from device</button>
+              <input id="heroBgUrlInput" placeholder="https://example.com/hero.jpg" style="flex:1;min-width:200px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="heroBgAddUrlBtn">Add URL</button>
             </div>
           </div>
 
@@ -140,29 +136,19 @@
 <script>
   window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
   window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
-  window.ZH_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyBIVOHgUGE9taeKLi0SLspv63RpdVjxzII",
-    authDomain: "admin-login-portal.firebaseapp.com",
-    projectId: "admin-login-portal",
-    storageBucket: "admin-login-portal.firebasestorage.app",
-    messagingSenderId: "124588284310",
-    appId: "1:124588284310:web:c0113479f371a4b813a5b7",
-    measurementId: "G-EBEFTCDBZ5"
-  };
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
 <script src="assets/admin.js"></script>
 <script>
-  ZH.requireAuth().then(function(ok){
+  ZH.requireAdmin().then(function(ok){
   if(!ok){ return; }
   ZH.initChrome();
 
   var settings = {};
   var hero = {};
-  var heroBackgroundImage = document.getElementById('heroBackgroundImage');
-  var heroPhotoPreview = document.getElementById('heroPhotoPreview');
+  var heroImages = [];
+  var heroBgList = document.getElementById('heroBgList');
   var heroPhotoFile = document.getElementById('heroPhotoFile');
+  var heroBgUrlInput = document.getElementById('heroBgUrlInput');
   var toggle = document.getElementById('autoResponseSwitch');
 
   Promise.all([ZH.loadSiteContent('settings'), ZH.loadSiteContent('hero')])
@@ -181,56 +167,68 @@
       document.getElementById('heroPrimaryLink').value = hero.primaryBtnLink || '';
       document.getElementById('heroSecondaryText').value = hero.secondaryBtnText || '';
       document.getElementById('heroSecondaryLink').value = hero.secondaryBtnLink || '';
-      heroBackgroundImage.value = hero.backgroundImage || '';
-      updateHeroPreview();
+      heroImages = hero.backgroundImages || (hero.backgroundImage ? [hero.backgroundImage] : []);
+      renderHeroBgList();
     })
     .catch(function(err){
       ZH.toast('Could not load settings from Supabase: ' + err.message, 'danger');
     });
 
-  function updateHeroPreview(){
-    var val = heroBackgroundImage.value.trim();
-    if(val){
-      heroPhotoPreview.style.backgroundImage = 'url("' + val.replace(/"/g, '%22') + '")';
-      heroPhotoPreview.textContent = '';
-    } else {
-      heroPhotoPreview.style.backgroundImage = 'none';
-      heroPhotoPreview.textContent = '?';
-    }
+  function renderHeroBgList(){
+    heroBgList.innerHTML = '';
+    heroImages.forEach(function(src, i){
+      var item = document.createElement('div');
+      item.className = 'hero-bg-item';
+      item.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'remove-x';
+      removeBtn.setAttribute('aria-label', 'Remove image');
+      removeBtn.textContent = '×';
+      removeBtn.addEventListener('click', function(){
+        heroImages.splice(i, 1);
+        renderHeroBgList();
+      });
+      item.appendChild(removeBtn);
+      heroBgList.appendChild(item);
+    });
   }
-  updateHeroPreview();
-  heroBackgroundImage.addEventListener('input', updateHeroPreview);
 
   document.getElementById('heroPhotoUploadBtn').addEventListener('click', function(){ heroPhotoFile.click(); });
-  document.getElementById('heroPhotoClearBtn').addEventListener('click', function(){
-    heroBackgroundImage.value = '';
-    updateHeroPreview();
+
+  document.getElementById('heroBgAddUrlBtn').addEventListener('click', function(){
+    var url = heroBgUrlInput.value.trim();
+    if(!url) return;
+    heroImages.push(url);
+    heroBgUrlInput.value = '';
+    renderHeroBgList();
   });
 
   heroPhotoFile.addEventListener('change', function(e){
-    var file = e.target.files[0];
+    var files = Array.prototype.slice.call(e.target.files || []);
     heroPhotoFile.value = '';
-    if(!file) return;
-    if(file.type.indexOf('image/') !== 0){
-      ZH.toast('Please choose an image file.', 'danger');
-      return;
-    }
-    var reader = new FileReader();
-    reader.onload = function(ev){
-      var img = new Image();
-      img.onload = function(){
-        var maxSize = 1600;
-        var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        heroBackgroundImage.value = canvas.toDataURL('image/jpeg', 0.8);
-        updateHeroPreview();
+    files.forEach(function(file){
+      if(file.type.indexOf('image/') !== 0){
+        ZH.toast('Please choose an image file.', 'danger');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var img = new Image();
+        img.onload = function(){
+          var maxSize = 1600;
+          var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          heroImages.push(canvas.toDataURL('image/jpeg', 0.8));
+          renderHeroBgList();
+        };
+        img.src = ev.target.result;
       };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    });
   });
 
   document.getElementById('saveSettingsBtn').addEventListener('click', function(){
@@ -252,7 +250,7 @@
       primaryBtnLink: document.getElementById('heroPrimaryLink').value.trim(),
       secondaryBtnText: document.getElementById('heroSecondaryText').value.trim(),
       secondaryBtnLink: document.getElementById('heroSecondaryLink').value.trim(),
-      backgroundImage: heroBackgroundImage.value.trim()
+      backgroundImages: heroImages
     };
 
     Promise.all([ZH.saveSiteContent('settings', newSettings), ZH.saveSiteContent('hero', newHero)])

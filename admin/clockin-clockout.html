@@ -128,6 +128,12 @@ button:active {
     </div>
   </main>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+</script>
+<script src="assets/admin.js"></script>
 <script>
   const STORAGE_KEY = 'zh_staff_sessions';
   const staffData = [
@@ -235,11 +241,14 @@ button:active {
     }, 800);
   }
 
-  document.getElementById('clockInBtn').addEventListener('click', function (e) {
-    processAction('in', e.currentTarget);
-  });
-  document.getElementById('clockOutBtn').addEventListener('click', function (e) {
-    processAction('out', e.currentTarget);
+  ZH.requireAuth('StaffLogin.html').then(function (ok) {
+    if (!ok) { return; }
+    document.getElementById('clockInBtn').addEventListener('click', function (e) {
+      processAction('in', e.currentTarget);
+    });
+    document.getElementById('clockOutBtn').addEventListener('click', function (e) {
+      processAction('out', e.currentTarget);
+    });
   });
 </script>
 </html>
