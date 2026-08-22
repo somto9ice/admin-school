@@ -50,6 +50,17 @@ var ZH = (function(){
       });
   }
 
+  function signUp(email, password){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(new Error('Supabase is not configured. Please check the web config.')); }
+    return client.auth.signUp({ email: email, password: password })
+      .then(function(res){
+        if(res.error) throw res.error;
+        currentSession = res.data.session || null;
+        return res.data;
+      });
+  }
+
   function signOut(){
     var client = getSupabaseClient();
     if(!client){ currentSession = null; return Promise.resolve(); }
@@ -66,16 +77,6 @@ var ZH = (function(){
     });
   }
 
-  function requireAuth(redirectTo){
-    return initAuth().then(function(){
-      if(!isAuthenticated()){
-        window.location.href = redirectTo || 'Login.html';
-        return false;
-      }
-      return true;
-    });
-  }
-
   function requireAdmin(redirectTo){
     return initAuth().then(function(){
       if(!isAdmin()){
@@ -85,6 +86,24 @@ var ZH = (function(){
         return false;
       }
       return true;
+    });
+  }
+
+  function requireStaff(redirectTo){
+    return initAuth().then(function(){
+      if(!isAuthenticated()){
+        window.location.href = redirectTo || 'StaffLogin.html';
+        return false;
+      }
+      return loadMyStaffProfile().then(function(profile){
+        if(!profile || profile.accountStatus !== 'approved'){
+          return signOut().then(function(){
+            window.location.href = redirectTo || 'StaffLogin.html';
+            return false;
+          });
+        }
+        return true;
+      });
     });
   }
 
@@ -113,7 +132,9 @@ var ZH = (function(){
       email: row.email || '',
       phone: row.phone || '',
       bio: row.bio || '',
-      photo: row.photo || ''
+      photo: row.photo || '',
+      authUserId: row.auth_user_id || '',
+      accountStatus: row.account_status || 'none'
     };
   }
 
@@ -177,6 +198,90 @@ var ZH = (function(){
 
     return client.from('staff')
       .delete()
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadStaff();
+      });
+  }
+
+  function loadMyStaffProfile(){
+    var client = getSupabaseClient();
+    var user = currentSession && currentSession.user;
+    if(!client || !user){ return Promise.resolve(null); }
+    return client.from('staff')
+      .select('*')
+      .eq('auth_user_id', user.id)
+      .maybeSingle()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return res.data ? normalizeStaff(res.data) : null;
+      })
+      .catch(function(err){
+        console.error(err);
+        return null;
+      });
+  }
+
+  function registerStaffProfile(data){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+    var user = currentSession && currentSession.user;
+    if(!user){ return Promise.reject(new Error('You must be signed in to finish registration.')); }
+
+    var payload = {
+      id: 'S' + String(Date.now()).slice(-6),
+      name: data.name || '',
+      position: data.position || '',
+      department: data.department || '',
+      qualification: data.qualification || '',
+      email: data.email || user.email || '',
+      phone: data.phone || '',
+      bio: '',
+      photo: '',
+      auth_user_id: user.id,
+      account_status: 'pending',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    return client.from('staff')
+      .insert(payload)
+      .select()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return normalizeStaff(res.data[0]);
+      });
+  }
+
+  function approveStaffAccount(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+    return client.from('staff')
+      .update({ account_status: 'approved', updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadStaff();
+      });
+  }
+
+  function suspendStaffAccount(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+    return client.from('staff')
+      .update({ account_status: 'suspended', updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadStaff();
+      });
+  }
+
+  function reactivateStaffAccount(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+    return client.from('staff')
+      .update({ account_status: 'approved', updated_at: new Date().toISOString() })
       .eq('id', id)
       .then(function(res){
         if(res.error) throw res.error;
@@ -368,6 +473,185 @@ var ZH = (function(){
       });
   }
 
+  function normalizeCbtExam(row){
+    return {
+      id: row.id || '',
+      title: row.title || '',
+      subject: row.subject || '',
+      className: row.class_name || '',
+      durationMinutes: row.duration_minutes != null ? row.duration_minutes : 30,
+      startAt: row.start_at || '',
+      endAt: row.end_at || '',
+      status: row.status || 'draft'
+    };
+  }
+
+  function denormalizeCbtExam(data){
+    return {
+      title: data.title,
+      subject: data.subject,
+      class_name: data.className,
+      duration_minutes: data.durationMinutes,
+      start_at: data.startAt || null,
+      end_at: data.endAt || null,
+      status: data.status
+    };
+  }
+
+  function loadCbtExams(cb){
+    var client = getSupabaseClient();
+    if(!client){
+      var err = noSupabaseError();
+      if(cb) cb([], err);
+      return Promise.reject(err);
+    }
+    return client.from('cbt_exams')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(function(res){
+        if(res.error) throw res.error;
+        var exams = (res.data || []).map(normalizeCbtExam);
+        if(cb) cb(exams, null);
+        return exams;
+      })
+      .catch(function(err){
+        console.error(err);
+        if(cb) cb([], err);
+        throw err;
+      });
+  }
+
+  function saveCbtExam(data, id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    var payload = denormalizeCbtExam(data);
+    payload.updated_at = new Date().toISOString();
+    if(id){
+      return client.from('cbt_exams')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .then(function(res){
+          if(res.error) throw res.error;
+          return loadCbtExams();
+        });
+    }
+
+    payload.id = data.id || 'EX' + String(Date.now()).slice(-6);
+    payload.created_at = new Date().toISOString();
+    var user = currentSession && currentSession.user;
+    if(user){ payload.created_by = user.id; }
+    return client.from('cbt_exams')
+      .insert(payload)
+      .select()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadCbtExams();
+      });
+  }
+
+  function deleteCbtExam(id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    return client.from('cbt_exams')
+      .delete()
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadCbtExams();
+      });
+  }
+
+  function normalizeCbtQuestion(row){
+    return {
+      id: row.id || '',
+      examId: row.exam_id || '',
+      questionText: row.question_text || '',
+      options: row.options || [],
+      correctOptionIndex: row.correct_option_index != null ? row.correct_option_index : 0,
+      points: row.points != null ? row.points : 1,
+      orderIndex: row.order_index != null ? row.order_index : 0
+    };
+  }
+
+  function denormalizeCbtQuestion(data){
+    return {
+      exam_id: data.examId,
+      question_text: data.questionText,
+      options: data.options,
+      correct_option_index: data.correctOptionIndex,
+      points: data.points,
+      order_index: data.orderIndex
+    };
+  }
+
+  function loadCbtQuestions(examId, cb){
+    var client = getSupabaseClient();
+    if(!client){
+      var err = noSupabaseError();
+      if(cb) cb([], err);
+      return Promise.reject(err);
+    }
+    return client.from('cbt_questions')
+      .select('*')
+      .eq('exam_id', examId)
+      .order('order_index', { ascending: true })
+      .then(function(res){
+        if(res.error) throw res.error;
+        var questions = (res.data || []).map(normalizeCbtQuestion);
+        if(cb) cb(questions, null);
+        return questions;
+      })
+      .catch(function(err){
+        console.error(err);
+        if(cb) cb([], err);
+        throw err;
+      });
+  }
+
+  function saveCbtQuestion(data, id){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    var payload = denormalizeCbtQuestion(data);
+    payload.updated_at = new Date().toISOString();
+    if(id){
+      return client.from('cbt_questions')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .then(function(res){
+          if(res.error) throw res.error;
+          return loadCbtQuestions(data.examId);
+        });
+    }
+
+    payload.id = data.id || 'Q' + String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 100));
+    payload.created_at = new Date().toISOString();
+    return client.from('cbt_questions')
+      .insert(payload)
+      .select()
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadCbtQuestions(data.examId);
+      });
+  }
+
+  function deleteCbtQuestion(id, examId){
+    var client = getSupabaseClient();
+    if(!client){ return Promise.reject(noSupabaseError()); }
+
+    return client.from('cbt_questions')
+      .delete()
+      .eq('id', id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return loadCbtQuestions(examId);
+      });
+  }
+
   function loadSiteContent(key, cb){
     var client = getSupabaseClient();
     if(!client){
@@ -408,7 +692,7 @@ var ZH = (function(){
     return (name || '?').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();
   }
 
-  function initChrome(){
+  function initChrome(logoutRedirect){
     var toggleBtn = document.getElementById('sidebarToggle');
     var sidebar = document.getElementById('sidebar');
     var scrim = document.getElementById('scrimMobile');
@@ -419,7 +703,7 @@ var ZH = (function(){
     var logoutBtn = document.getElementById('logoutBtn');
     if(logoutBtn){
       logoutBtn.addEventListener('click', function(){
-        signOut().then(function(){ window.location.href = 'Login.html'; });
+        signOut().then(function(){ window.location.href = logoutRedirect || 'Login.html'; });
       });
     }
     var u = currentUser();
@@ -473,13 +757,17 @@ var ZH = (function(){
   return {
     currentUser:currentUser,
     loadStaff:loadStaff, saveStaff:saveStaff, deleteStaff:deleteStaff,
+    loadMyStaffProfile:loadMyStaffProfile, registerStaffProfile:registerStaffProfile,
+    approveStaffAccount:approveStaffAccount, suspendStaffAccount:suspendStaffAccount, reactivateStaffAccount:reactivateStaffAccount,
     loadResults:loadResults, saveResult:saveResult, deleteResult:deleteResult,
     loadAnnouncements:loadAnnouncements, saveAnnouncement:saveAnnouncement, deleteAnnouncement:deleteAnnouncement,
+    loadCbtExams:loadCbtExams, saveCbtExam:saveCbtExam, deleteCbtExam:deleteCbtExam,
+    loadCbtQuestions:loadCbtQuestions, saveCbtQuestion:saveCbtQuestion, deleteCbtQuestion:deleteCbtQuestion,
     loadSiteContent:loadSiteContent, saveSiteContent:saveSiteContent,
     initials:initials, initChrome:initChrome, toast:toast, confirmAction:confirmAction,
     initAuth:initAuth, isAuthenticated:isAuthenticated, isAdmin:isAdmin,
-    requireAuth:requireAuth, requireAdmin:requireAdmin,
-    signIn:signIn, signOut:signOut, resetPassword:resetPassword,
+    requireAdmin:requireAdmin, requireStaff:requireStaff,
+    signIn:signIn, signUp:signUp, signOut:signOut, resetPassword:resetPassword,
     escapeHtml:escapeHtml
   };
 })();

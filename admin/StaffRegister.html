@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Registration | SomtoNice Digital College</title>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  body{background:var(--navy);}
+  .login-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+  .login-visual{
+    position:relative;background:
+      linear-gradient(180deg, rgba(6,15,30,.35), rgba(6,15,30,.86)),
+      url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+    display:flex;flex-direction:column;justify-content:flex-end;padding:56px;color:var(--white);
+  }
+  .login-visual h2{color:var(--white);font-size:clamp(24px,2.6vw,34px);max-width:16ch;}
+  .login-visual p{color:rgba(255,255,255,.72);margin-top:14px;max-width:34ch;font-size:14.5px;line-height:1.6;}
+  .login-form-wrap{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:40px;overflow-y:auto;}
+  .login-card{width:100%;max-width:440px;padding:24px 0;}
+  .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+  .login-brand .name{font-family:var(--font-display);font-size:17px;color:var(--navy);line-height:1.2;}
+  .login-brand .name small{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;}
+  .login-card h1{font-size:24px;}
+  .login-card .sub{color:var(--gray);font-size:14px;margin-top:8px;margin-bottom:26px;}
+  .err-msg{background:var(--danger-tint);color:var(--danger);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:18px;display:none;}
+  .err-msg.show{display:block;}
+  .success-panel{background:var(--success-tint);color:var(--success);border-radius:12px;padding:22px;font-size:14px;line-height:1.6;display:none;}
+  .success-panel.show{display:block;}
+  .success-panel strong{display:block;color:var(--navy);font-size:17px;margin-bottom:8px;}
+  .password-field{position:relative;}
+  .password-field input{padding-right:42px;}
+  .password-toggle{position:absolute;top:50%;right:6px;transform:translateY(-50%);background:none;border:none;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--gray);cursor:pointer;border-radius:8px;}
+  .password-toggle:hover{color:var(--navy);background:var(--blue-tint);}
+  .password-toggle svg{width:18px;height:18px;}
+  .admin-link{text-align:center;font-size:13px;color:var(--gray);margin-top:20px;}
+  .admin-link a{color:var(--blue);font-weight:600;}
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gray);margin-top:14px;}
+  .back-link svg{width:14px;height:14px;}
+  @media (max-width:900px){ .login-shell{grid-template-columns:1fr;} .login-visual{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="login-shell">
+  <div class="login-visual">
+    <span class="eyebrow" style="color:#E7C766;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;">Staff Portal</span>
+    <h2>Register once. An admin approves your access.</h2>
+    <p>After you register, an administrator reviews and approves your account before you can sign in to the staff panel.</p>
+  </div>
+  <div class="login-form-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 4L44 14V22C44 33 36 41.5 24 45C12 41.5 4 33 4 22V14L24 4Z" fill="#0B1F3A" stroke="#C9A227" stroke-width="1.5"/>
+          <path d="M24 12L14 22H19V34H29V22H34L24 12Z" fill="#C9A227"/>
+        </svg>
+        <span class="name">SomtoNice Digital<small>Asaba</small></span>
+      </div>
+
+      <div id="formPanel">
+        <h1>Staff Registration</h1>
+        <p class="sub">Create your staff account. It will be pending until an admin approves it.</p>
+
+        <div class="err-msg" id="errMsg"></div>
+
+        <form id="registerForm">
+          <div class="field-row">
+            <div class="field"><label for="name">Full Name *</label><input id="name" required placeholder="e.g. Mrs. Amina Yusuf"></div>
+            <div class="field"><label for="position">Position *</label><input id="position" required placeholder="e.g. Chemistry Teacher"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="department">Department</label><input id="department" placeholder="e.g. Sciences"></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" placeholder="+234 800 000 0000"></div>
+          </div>
+          <div class="field">
+            <label for="email">Email *</label>
+            <input id="email" type="email" required placeholder="ENTER YOUR EMAIL">
+          </div>
+          <div class="field">
+            <label for="password">Password *</label>
+            <div class="password-field">
+              <input id="password" type="password" required minlength="6" placeholder="AT LEAST 6 CHARACTERS">
+              <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="registerBtn">Register</button>
+        </form>
+
+        <p class="admin-link">Already registered? <a href="StaffLogin.html">Log in here</a></p>
+      </div>
+
+      <div class="success-panel" id="successPanel">
+        <strong>Registration received!</strong>
+        <span id="successMessage">Your account is now pending admin approval. You'll be able to sign in once an admin approves it.</span>
+      </div>
+
+      <a href="../index.html" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Back to school website
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+</script>
+<script src="assets/admin.js"></script>
+<script>
+  var passwordInput = document.getElementById('password');
+  var togglePasswordBtn = document.getElementById('togglePassword');
+  var eyeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var eyeOffIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.4 19.4 0 0 1 4.22-5.94M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 8 11 8a19.5 19.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+  togglePasswordBtn.addEventListener('click', function(){
+    var showing = passwordInput.type === 'text';
+    passwordInput.type = showing ? 'password' : 'text';
+    togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    togglePasswordBtn.innerHTML = showing ? eyeIcon : eyeOffIcon;
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var profile = {
+      name: document.getElementById('name').value.trim(),
+      position: document.getElementById('position').value.trim(),
+      department: document.getElementById('department').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim()
+    };
+    var password = document.getElementById('password').value;
+    var errMsg = document.getElementById('errMsg');
+
+    if(!profile.name || !profile.position || !profile.email || !password){
+      errMsg.textContent = 'Please fill in all required fields.';
+      errMsg.classList.add('show');
+      return;
+    }
+    errMsg.classList.remove('show');
+
+    var btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Registering…';
+
+    ZH.signUp(profile.email, password)
+      .then(function(signUpResult){
+        if(ZH.isAuthenticated()){
+          return ZH.registerStaffProfile(profile).then(function(){
+            showSuccess('Your account is now pending admin approval. You\'ll be able to sign in once an admin approves it.');
+          });
+        }
+        try{ localStorage.setItem('zh_pending_staff_profile', JSON.stringify(profile)); }catch(err){}
+        showSuccess('Check your email to confirm your account, then log in — we\'ll finish setting up your profile and it will be pending admin approval.');
+      })
+      .catch(function(err){
+        btn.disabled = false;
+        btn.textContent = 'Register';
+        var message = err && err.message ? err.message : 'Could not register right now.';
+        errMsg.textContent = message;
+        errMsg.classList.add('show');
+        ZH.toast(message, 'danger');
+      });
+  });
+
+  function showSuccess(message){
+    document.getElementById('successMessage').textContent = message;
+    document.getElementById('formPanel').style.display = 'none';
+    document.getElementById('successPanel').classList.add('show');
+  }
+</script>
+</body>
+</html>

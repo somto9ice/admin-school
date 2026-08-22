@@ -27,7 +27,6 @@
       <a href="announcements.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8 13 21h-2l-2-4"/></svg>Announcements</a>
       <div class="sidebar-section-label">Future Modules</div>
       <a href="#" class="soon">Fee Payments<span class="tag-soon">Soon</span></a>
-      <a href="#" class="soon">CBT Exams<span class="tag-soon">Soon</span></a>
       <a href="#" class="soon">Parent Portal<span class="tag-soon">Soon</span></a>
     </nav>
     <div class="sidebar-foot">
@@ -66,7 +65,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Staff</th><th>Department</th><th>Qualification</th><th>Contact</th><th style="text-align:right;">Actions</th></tr></thead>
+            <thead><tr><th>Staff</th><th>Department</th><th>Qualification</th><th>Contact</th><th>Account</th><th style="text-align:right;">Actions</th></tr></thead>
             <tbody id="staffTableBody"></tbody>
           </table>
         </div>
@@ -161,20 +160,34 @@
     staffCountEl.textContent = '(' + all.length + ')';
     tbody.innerHTML = '';
     if(rows.length === 0){
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No staff found' + (q ? ' for "' + ZH.escapeHtml(q) + '"' : '') + '.</td></tr>';
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No staff found' + (q ? ' for "' + ZH.escapeHtml(q) + '"' : '') + '.</td></tr>';
       return;
     }
+    var statusLabels = { none:'None', pending:'Pending', approved:'Approved', suspended:'Suspended' };
     rows.forEach(function(s){
       var tr = document.createElement('tr');
       var photoHtml = s.photo
         ? '<img src="' + ZH.escapeHtml(s.photo) + '" alt="' + ZH.escapeHtml(s.name) + '">'
         : '<div class="avatar-fallback">' + ZH.escapeHtml(ZH.initials(s.name)) + '</div>';
+      var status = s.accountStatus || 'none';
+      var accountActions = '';
+      if(status === 'pending'){
+        accountActions =
+          '<button class="btn btn-outline btn-sm approve-btn" data-id="' + ZH.escapeHtml(s.id) + '">Approve</button>' +
+          '<button class="btn btn-danger btn-sm reject-btn" data-id="' + ZH.escapeHtml(s.id) + '">Reject</button>';
+      } else if(status === 'approved'){
+        accountActions = '<button class="btn btn-outline btn-sm suspend-btn" data-id="' + ZH.escapeHtml(s.id) + '">Suspend</button>';
+      } else if(status === 'suspended'){
+        accountActions = '<button class="btn btn-outline btn-sm reactivate-btn" data-id="' + ZH.escapeHtml(s.id) + '">Reactivate</button>';
+      }
       tr.innerHTML =
         '<td><div class="cell-person">' + photoHtml + '<div><div class="cell-name">' + ZH.escapeHtml(s.name) + '</div><div class="cell-sub">' + ZH.escapeHtml(s.position) + '</div></div></div></td>' +
         '<td>' + ZH.escapeHtml(s.department) + '</td>' +
         '<td>' + ZH.escapeHtml(s.qualification) + '</td>' +
         '<td><div>' + ZH.escapeHtml(s.email) + '</div><div class="cell-sub">' + ZH.escapeHtml(s.phone) + '</div></td>' +
+        '<td><span class="badge badge-' + ZH.escapeHtml(status) + '">' + statusLabels[status] + '</span></td>' +
         '<td><div class="row-actions">' +
+          accountActions +
           '<button class="btn btn-outline btn-sm edit-btn" data-id="' + ZH.escapeHtml(s.id) + '">Edit</button>' +
           '<button class="btn btn-danger btn-sm delete-btn" data-id="' + ZH.escapeHtml(s.id) + '">Delete</button>' +
         '</div></td>';
@@ -267,6 +280,54 @@
   tbody.addEventListener('click', function(e){
     var editBtn = e.target.closest('.edit-btn');
     var delBtn = e.target.closest('.delete-btn');
+    var approveBtn = e.target.closest('.approve-btn');
+    var rejectBtn = e.target.closest('.reject-btn');
+    var suspendBtn = e.target.closest('.suspend-btn');
+    var reactivateBtn = e.target.closest('.reactivate-btn');
+
+    if(approveBtn){
+      ZH.approveStaffAccount(approveBtn.dataset.id).then(function(){
+        refreshStaff();
+        ZH.toast('Staff account approved.');
+      }).catch(function(err){
+        ZH.toast('Could not approve account: ' + err.message, 'danger');
+      });
+      return;
+    }
+    if(rejectBtn){
+      var rejectTarget = staffData.find(function(x){ return x.id === rejectBtn.dataset.id; });
+      ZH.confirmAction({
+        title:'Reject this registration?',
+        text:'"' + (rejectTarget ? rejectTarget.name : 'This registration') + '" will be permanently removed.',
+        okLabel:'Reject'
+      }, function(){
+        ZH.deleteStaff(rejectBtn.dataset.id).then(function(){
+          refreshStaff();
+          ZH.toast('Registration rejected.', 'danger');
+        }).catch(function(err){
+          ZH.toast('Could not reject registration: ' + err.message, 'danger');
+        });
+      });
+      return;
+    }
+    if(suspendBtn){
+      ZH.suspendStaffAccount(suspendBtn.dataset.id).then(function(){
+        refreshStaff();
+        ZH.toast('Staff access suspended.', 'danger');
+      }).catch(function(err){
+        ZH.toast('Could not suspend account: ' + err.message, 'danger');
+      });
+      return;
+    }
+    if(reactivateBtn){
+      ZH.reactivateStaffAccount(reactivateBtn.dataset.id).then(function(){
+        refreshStaff();
+        ZH.toast('Staff access reactivated.');
+      }).catch(function(err){
+        ZH.toast('Could not reactivate account: ' + err.message, 'danger');
+      });
+      return;
+    }
     if(editBtn){
       var id = editBtn.dataset.id;
       var s = staffData.find(function(x){ return x.id === id; });

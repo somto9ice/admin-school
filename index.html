@@ -1068,7 +1068,10 @@
   }
 
   ZH.loadStaff(function(staff, err){
-    renderPublicStaff(staff);
+    var visible = (staff || []).filter(function(s){
+      return s.accountStatus !== 'pending' && s.accountStatus !== 'suspended';
+    });
+    renderPublicStaff(visible);
     if(err){ console.error('Could not load staff from Supabase:', err); }
   }).catch(function(){});
 

@@ -81,6 +81,7 @@
         <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log In</button>
       </form>
 
+      <p class="admin-link">New staff member? <a href="StaffRegister.html">Register here</a></p>
       <p class="admin-link">Are you an admin? <a href="Login.html">Log in here</a></p>
 
       <a href="../index.html" class="back-link">
@@ -111,15 +112,53 @@
     togglePasswordBtn.innerHTML = showing ? eyeIcon : eyeOffIcon;
   });
 
+  var errMsg = document.getElementById('errMsg');
+
+  function finishPendingRegistrationIfAny(){
+    var cached = null;
+    try{ cached = JSON.parse(localStorage.getItem('zh_pending_staff_profile') || 'null'); }catch(e){}
+    if(!cached){ return Promise.resolve(null); }
+    return ZH.registerStaffProfile(cached)
+      .then(function(profile){
+        try{ localStorage.removeItem('zh_pending_staff_profile'); }catch(e){}
+        return profile;
+      })
+      .catch(function(){ return null; });
+  }
+
+  function handleSignedInStatus(){
+    return ZH.loadMyStaffProfile().then(function(profile){
+      if(profile){ return profile; }
+      return finishPendingRegistrationIfAny();
+    }).then(function(profile){
+      if(!profile){
+        return ZH.signOut().then(function(){
+          errMsg.textContent = 'No staff profile found for this account. Please register first.';
+          errMsg.classList.add('show');
+        });
+      }
+      if(profile.accountStatus === 'approved'){
+        window.location.href = 'clockin-clockout.html';
+        return;
+      }
+      var message = profile.accountStatus === 'suspended'
+        ? 'Your staff access has been suspended. Please contact the school admin.'
+        : 'Your registration is pending admin approval. Please check back later.';
+      return ZH.signOut().then(function(){
+        errMsg.textContent = message;
+        errMsg.classList.add('show');
+      });
+    });
+  }
+
   ZH.initAuth().then(function(ok){
-    if(ok){ window.location.href = 'clockin-clockout.html'; }
+    if(ok){ handleSignedInStatus(); }
   });
 
   document.getElementById('staffLoginForm').addEventListener('submit', function(e){
     e.preventDefault();
     var email = document.getElementById('email').value.trim();
     var pass = document.getElementById('password').value.trim();
-    var errMsg = document.getElementById('errMsg');
     if(!email || !pass){ errMsg.textContent = 'Please enter both an email and a password to continue.'; errMsg.classList.add('show'); return; }
     errMsg.classList.remove('show');
     var btn = document.getElementById('loginBtn');
@@ -129,7 +168,11 @@
       .then(function(){
         document.getElementById('email').value = '';
         document.getElementById('password').value = '';
-        window.location.href = 'clockin-clockout.html';
+        return handleSignedInStatus();
+      })
+      .then(function(){
+        btn.disabled = false;
+        btn.textContent = 'Log In';
       })
       .catch(function(err){
         document.getElementById('password').value = '';

@@ -31,6 +31,14 @@
 --   3. If you change a user's role after they've already logged in, they
 --      need to log out and back in — the role is baked into their session
 --      token at sign-in time, not re-checked live.
+--
+-- Staff self-registration (admin/StaffRegister.html):
+-- A teacher creates their own login there via supabase.auth.signUp(), which
+-- only needs the public anon key — no service-role key required. By default
+-- Supabase requires the user to click an email confirmation link before they
+-- can sign in. If you'd rather they be able to sign in immediately after
+-- registering (and just wait on admin approval instead), turn that off at
+-- Authentication → Providers → Email → "Confirm email".
 -- ============================================================
 
 -- ---------- staff (create if it doesn't already exist) ----------
@@ -48,12 +56,40 @@ create table if not exists public.staff (
   updated_at timestamptz not null default now()
 );
 
+-- Links a staff profile row to a real Supabase Auth login (for the staff
+-- panel — clock in/out, results, CBT exams) and tracks admin approval.
+-- account_status: 'none' (profile-only, no login — the default for staff
+-- added directly by an admin), 'pending' (self-registered, awaiting admin
+-- approval), 'approved' (active staff login), 'suspended' (access revoked).
+alter table public.staff add column if not exists auth_user_id uuid references auth.users(id);
+alter table public.staff add column if not exists account_status text not null default 'none';
+create unique index if not exists idx_staff_auth_user_id on public.staff (auth_user_id) where auth_user_id is not null;
+
+-- Helper: true for admins, and for staff accounts an admin has approved.
+-- Used by tables both roles can write to (results, CBT exams). Tables only
+-- admins should write to (staff, announcements, site_content) check the
+-- admin claim directly instead of using this.
+create or replace function public.is_admin_or_approved_staff()
+returns boolean
+language sql
+stable
+as $$
+  select (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    or exists (
+      select 1 from public.staff
+      where auth_user_id = auth.uid() and account_status = 'approved'
+    );
+$$;
+
 alter table public.staff enable row level security;
 
 drop policy if exists "staff_select" on public.staff;
 create policy "staff_select" on public.staff for select using (true);
 drop policy if exists "staff_insert" on public.staff;
 create policy "staff_insert" on public.staff for insert with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "staff_self_register" on public.staff;
+create policy "staff_self_register" on public.staff for insert
+  with check (auth.uid() = auth_user_id and account_status = 'pending');
 drop policy if exists "staff_update" on public.staff;
 create policy "staff_update" on public.staff for update using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "staff_delete" on public.staff;
@@ -84,11 +120,65 @@ alter table public.results enable row level security;
 drop policy if exists "results_select" on public.results;
 create policy "results_select" on public.results for select using (true);
 drop policy if exists "results_insert" on public.results;
-create policy "results_insert" on public.results for insert with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "results_insert" on public.results for insert with check (public.is_admin_or_approved_staff());
 drop policy if exists "results_update" on public.results;
-create policy "results_update" on public.results for update using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "results_update" on public.results for update using (public.is_admin_or_approved_staff());
 drop policy if exists "results_delete" on public.results;
-create policy "results_delete" on public.results for delete using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "results_delete" on public.results for delete using (public.is_admin_or_approved_staff());
+
+-- ---------- cbt_exams / cbt_questions (staff-authored CBT tests) ----------
+-- Teacher-authoring only for now — no student-facing take-exam flow yet, so
+-- reads are restricted to signed-in users (admin or staff), not public, to
+-- avoid exposing correct answers before that flow exists.
+create table if not exists public.cbt_exams (
+  id text primary key,
+  title text not null,
+  subject text not null default '',
+  class_name text not null default '',
+  duration_minutes integer not null default 30,
+  start_at timestamptz,
+  end_at timestamptz,
+  status text not null default 'draft',
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.cbt_exams enable row level security;
+
+drop policy if exists "cbt_exams_select" on public.cbt_exams;
+create policy "cbt_exams_select" on public.cbt_exams for select using (auth.role() = 'authenticated');
+drop policy if exists "cbt_exams_insert" on public.cbt_exams;
+create policy "cbt_exams_insert" on public.cbt_exams for insert with check (public.is_admin_or_approved_staff());
+drop policy if exists "cbt_exams_update" on public.cbt_exams;
+create policy "cbt_exams_update" on public.cbt_exams for update using (public.is_admin_or_approved_staff());
+drop policy if exists "cbt_exams_delete" on public.cbt_exams;
+create policy "cbt_exams_delete" on public.cbt_exams for delete using (public.is_admin_or_approved_staff());
+
+create table if not exists public.cbt_questions (
+  id text primary key,
+  exam_id text not null references public.cbt_exams(id) on delete cascade,
+  question_text text not null,
+  options jsonb not null default '[]'::jsonb,
+  correct_option_index integer not null default 0,
+  points integer not null default 1,
+  order_index integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_cbt_questions_exam_id on public.cbt_questions (exam_id);
+
+alter table public.cbt_questions enable row level security;
+
+drop policy if exists "cbt_questions_select" on public.cbt_questions;
+create policy "cbt_questions_select" on public.cbt_questions for select using (auth.role() = 'authenticated');
+drop policy if exists "cbt_questions_insert" on public.cbt_questions;
+create policy "cbt_questions_insert" on public.cbt_questions for insert with check (public.is_admin_or_approved_staff());
+drop policy if exists "cbt_questions_update" on public.cbt_questions;
+create policy "cbt_questions_update" on public.cbt_questions for update using (public.is_admin_or_approved_staff());
+drop policy if exists "cbt_questions_delete" on public.cbt_questions;
+create policy "cbt_questions_delete" on public.cbt_questions for delete using (public.is_admin_or_approved_staff());
 
 -- ---------- announcements ----------
 create table if not exists public.announcements (
@@ -175,12 +265,15 @@ on conflict (id) do nothing;
 
 -- ============================================================
 -- SECURITY NOTE:
--- Reads (select) are open to everyone (anon + authenticated) — needed for
--- the public homepage, staff grid, and student result checker.
--- Writes (insert/update/delete) require the signed-in user's JWT to carry
--- `app_metadata.role = 'admin'`. A staff-only account (no such claim) can
--- sign in successfully but every write attempt will be rejected by RLS —
--- so staff and admin genuinely share nothing but the login mechanism.
+-- Reads (select) on staff/results/announcements/site_content are open to
+-- everyone (anon + authenticated) — needed for the public homepage, staff
+-- grid, and student result checker. cbt_exams/cbt_questions reads are
+-- restricted to signed-in users only (no public "take exam" flow exists
+-- yet, so there's no reason to expose correct answers anonymously).
+-- Writes: staff/announcements/site_content require `app_metadata.role =
+-- 'admin'`. results/cbt_exams/cbt_questions additionally allow an approved
+-- staff account via public.is_admin_or_approved_staff() — a pending or
+-- suspended account can sign in but every write attempt is rejected by RLS.
 -- Don't forget to create + tag the admin user(s) — see the setup steps at
 -- the top of this file.
 -- ============================================================

@@ -1,133 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Staff Clock-in/Clock-out</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clock In/Out | Staff | SomtoNice Digital College</title>
+<link rel="stylesheet" href="assets/admin.css">
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-.background {
-  background-image: url('backgroung.jpg');
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.container {
-  background-color: rgba(255, 255, 255, 0.8);
-  padding: 40px;
-  border-radius: 10px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 400px;
-}
-h2 {
-  margin-bottom: 10px;
-}
-h2 span {
-  display: block;
-  font-size: 40px;
-  color: #000;
-}
-h2 small {
-  display: block;
-  font-size: 16px;
-  color: #666;
-  padding-top: 10px;
-}
-
-input[type="text"] {
-  padding: 10px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  width: 100%;
-}
-
-button {
-  padding: 10px 20px;
-  font-size: 16px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  width: 50%;
-  align-self: center;
-  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms;
-}
-.btn_clockin {
-  background-color: #4CAF50;
-  color: white;
-}
-.btn_clockout {
-  background-color: #f44336;
-  color: white;
-}
-button:active {
-  transform: scale(0.97);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-}
-.btn-clicked {
-  animation: clickPulse 260ms ease;
-}
-@keyframes clickPulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(0.96); }
-  100% { transform: scale(1); }
-}
-
-#overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.45);
-  z-index: 9999;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 180ms ease, visibility 0s linear 180ms;
-}
-#overlay.show {
-  visibility: visible;
-  opacity: 1;
-  transition-delay: 0s;
-}
-.spinner {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 5px solid rgba(255,255,255,0.22);
-  border-top-color: #ffffff;
-  animation: spin 900ms linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+  .clock-card{max-width:440px;margin:0 auto;text-align:center;padding:36px 28px;}
+  .clock-card .avatar-lg{width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;margin:0 auto 16px;}
+  .clock-status{margin:18px 0 26px;padding:14px 16px;border-radius:10px;font-weight:600;font-size:14.5px;min-height:22px;}
+  .clock-status.in{background:var(--success-tint);color:var(--success);}
+  .clock-status.out{background:var(--bg);color:var(--gray);}
+  .clock-actions{display:flex;flex-direction:column;gap:12px;}
+  .clock-actions .btn{width:100%;padding:16px;font-size:16px;}
+  .btn-clockin{background:var(--success);color:#fff;border:none;}
+  .btn-clockout{background:var(--danger);color:#fff;border:none;}
+  .btn-clockin:disabled,.btn-clockout:disabled{opacity:.55;cursor:not-allowed;}
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,14,28,.45);z-index:9999;visibility:hidden;opacity:0;transition:opacity 180ms ease, visibility 0s linear 180ms;}
+  #overlay.show{visibility:visible;opacity:1;transition-delay:0s;}
+  .spinner{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:zhspin 900ms linear infinite;}
+  @keyframes zhspin{to{transform:rotate(360deg);}}
 </style>
 </head>
 <body>
-  <main class="background">
-    <div class="container">
-      <h2><span>Welcome, Staff! <small>Clock-in/Clock-out System</small></span></h2>
-      <input type="text" id="staffId" placeholder="Enter Staff ID">
-      <p id="message" style="min-height:22px;margin-top:8px;font-weight:600;"></p>
-      <button id="clockInBtn" class="btn_clockin">Clock In</button>
-      <button id="clockOutBtn" class="btn_clockout">Clock Out</button>
+
+<div class="admin-shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 4L44 14V22C44 33 36 41.5 24 45C12 41.5 4 33 4 22V14L24 4Z" fill="#0B1F3A" stroke="#C9A227" stroke-width="1.5"/>
+        <path d="M24 12L14 22H19V34H29V22H34L24 12Z" fill="#C9A227"/>
+      </svg>
+      <span class="name">SomtoNice Digital College<small>Staff Portal</small></span>
     </div>
-    <div id="overlay" aria-hidden="true">
-      <div class="spinner" role="status" aria-label="Loading"></div>
+    <nav class="sidebar-nav">
+      <a href="clockin-clockout.html" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Clock In/Out</a>
+      <a href="staffResults.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Student Results</a>
+      <a href="staffCbt.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>CBT Exams</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <div class="avatar" id="sbAvatar">?</div>
+        <div><div class="u-name" id="sbUserName">Staff</div><div class="u-role">Staff</div></div>
+      </div>
+      <button class="btn logout-btn" id="logoutBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log Out
+      </button>
     </div>
-  </main>
-</body>
+  </aside>
+
+  <div class="scrim-mobile" id="scrimMobile"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div><div class="page-title">Clock In / Out</div><div class="page-crumb">Record your attendance for today</div></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card clock-card">
+        <div class="avatar-lg" id="clockAvatar">?</div>
+        <h2 id="clockWelcome">Welcome!</h2>
+        <div class="clock-status out" id="clockStatus">Checking your status…</div>
+        <div class="clock-actions">
+          <button class="btn btn-clockin" id="clockInBtn" disabled>Clock In</button>
+          <button class="btn btn-clockout" id="clockOutBtn" disabled>Clock Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" aria-hidden="true">
+  <div class="spinner" role="status" aria-label="Loading"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
@@ -135,120 +87,84 @@ button:active {
 </script>
 <script src="assets/admin.js"></script>
 <script>
-  const STORAGE_KEY = 'zh_staff_sessions';
-  const staffData = [
-    { id: '1001', name: 'Alice Johnson' },
-    { id: '1002', name: 'Bob Smith' },
-    { id: '1003', name: 'Carol Diaz' }
-  ];
+  var STORAGE_KEY = 'zh_staff_sessions';
 
-  function getSessions() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch (e) {
-      return [];
-    }
+  function getSessions(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e){ return []; }
   }
+  function saveSessions(sessions){ localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); }
+  function showOverlay(){ document.getElementById('overlay').classList.add('show'); }
+  function hideOverlay(){ document.getElementById('overlay').classList.remove('show'); }
 
-  function saveSessions(sessions) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-  }
+  ZH.requireStaff('StaffLogin.html').then(function(ok){
+    if(!ok){ return; }
+    ZH.initChrome('StaffLogin.html');
 
-  function showOverlay() {
-    document.getElementById('overlay').classList.add('show');
-  }
-
-  function hideOverlay() {
-    document.getElementById('overlay').classList.remove('show');
-  }
-
-  function handleAuth(action) {
-    const id = document.getElementById('staffId').value.trim();
-    const messageEl = document.getElementById('message');
-
-    if (!id) {
-      messageEl.textContent = 'Please enter your Staff ID.';
-      messageEl.style.color = '#222';
-      return;
-    }
-
-    const user = staffData.find(function (staff) {
-      return staff.id === id;
-    });
-
-    if (!user) {
-      messageEl.textContent = 'Staff ID not found. Please contact admin.';
-      messageEl.style.color = '#b00020';
-      return;
-    }
-
-    const sessions = getSessions();
-    const now = new Date().toISOString();
-
-    if (action === 'in') {
-      const activeSession = sessions.find(function (session) {
-        return session.staffId === id && !session.clockedOut;
-      });
-
-      if (activeSession) {
-        messageEl.textContent = `${user.name} is already clocked in.`;
-        messageEl.style.color = '#b00020';
+    ZH.loadMyStaffProfile().then(function(profile){
+      if(!profile){
+        ZH.toast('Could not load your staff profile.', 'danger');
         return;
       }
 
-      sessions.push({
-        staffId: id,
-        name: user.name,
-        clockedIn: now,
-        clockedOut: null
-      });
-      saveSessions(sessions);
-      messageEl.textContent = `Welcome, ${user.name}!`;
-      messageEl.style.color = '#006400';
-      return;
-    }
+      document.getElementById('clockAvatar').textContent = ZH.initials(profile.name);
+      document.getElementById('clockWelcome').textContent = 'Welcome, ' + profile.name.split(' ')[0] + '!';
 
-    const activeSession = sessions.find(function (session) {
-      return session.staffId === id && !session.clockedOut;
-    });
+      var statusEl = document.getElementById('clockStatus');
+      var inBtn = document.getElementById('clockInBtn');
+      var outBtn = document.getElementById('clockOutBtn');
 
-    if (!activeSession) {
-      messageEl.textContent = 'No active clock-in found for this staff.';
-      messageEl.style.color = '#b00020';
-      return;
-    }
+      function activeSession(){
+        return getSessions().find(function(s){ return s.staffId === profile.id && !s.clockedOut; });
+      }
 
-    activeSession.clockedOut = now;
-    saveSessions(sessions);
-    messageEl.textContent = `Goodbye, ${user.name}!`;
-    messageEl.style.color = '#006400';
-  }
+      function refreshStatus(){
+        var session = activeSession();
+        if(session){
+          statusEl.className = 'clock-status in';
+          statusEl.textContent = 'Clocked in since ' + new Date(session.clockedIn).toLocaleTimeString();
+          inBtn.disabled = true;
+          outBtn.disabled = false;
+        } else {
+          statusEl.className = 'clock-status out';
+          statusEl.textContent = 'You are not currently clocked in.';
+          inBtn.disabled = false;
+          outBtn.disabled = true;
+        }
+      }
+      refreshStatus();
 
-  function processAction(action, btn) {
-    const input = document.getElementById('staffId');
-    btn.classList.add('btn-clicked');
-    input.disabled = true;
-    document.getElementById('clockInBtn').disabled = true;
-    document.getElementById('clockOutBtn').disabled = true;
-    showOverlay();
-    setTimeout(function () {
-      handleAuth(action);
-      hideOverlay();
-      btn.classList.remove('btn-clicked');
-      input.disabled = false;
-      document.getElementById('clockInBtn').disabled = false;
-      document.getElementById('clockOutBtn').disabled = false;
-    }, 800);
-  }
+      function processAction(action, btn){
+        btn.classList.add('btn-clicked');
+        inBtn.disabled = true;
+        outBtn.disabled = true;
+        showOverlay();
+        setTimeout(function(){
+          var sessions = getSessions();
+          var now = new Date().toISOString();
+          if(action === 'in'){
+            sessions.push({ staffId: profile.id, name: profile.name, clockedIn: now, clockedOut: null });
+            saveSessions(sessions);
+            ZH.toast('Clocked in at ' + new Date(now).toLocaleTimeString() + '.');
+          } else {
+            var session = sessions.find(function(s){ return s.staffId === profile.id && !s.clockedOut; });
+            if(session){
+              session.clockedOut = now;
+              saveSessions(sessions);
+              ZH.toast('Clocked out at ' + new Date(now).toLocaleTimeString() + '.');
+            }
+          }
+          hideOverlay();
+          btn.classList.remove('btn-clicked');
+          refreshStatus();
+        }, 600);
+      }
 
-  ZH.requireAuth('StaffLogin.html').then(function (ok) {
-    if (!ok) { return; }
-    document.getElementById('clockInBtn').addEventListener('click', function (e) {
-      processAction('in', e.currentTarget);
-    });
-    document.getElementById('clockOutBtn').addEventListener('click', function (e) {
-      processAction('out', e.currentTarget);
+      inBtn.addEventListener('click', function(e){ processAction('in', e.currentTarget); });
+      outBtn.addEventListener('click', function(e){ processAction('out', e.currentTarget); });
+      window.addEventListener('storage', refreshStatus);
     });
   });
 </script>
+</body>
 </html>

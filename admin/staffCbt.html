@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT Exams | Staff | SomtoNice Digital College</title>
+<link rel="stylesheet" href="assets/admin.css">
+<style>
+  .question-card{border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;background:var(--bg);}
+  .question-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .question-card-head span{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-light);}
+  .option-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .option-row input[type="radio"]{width:18px;height:18px;flex-shrink:0;accent-color:var(--success);}
+  .option-row input[type="text"]{flex:1;}
+  .remove-question{background:none;border:none;color:var(--danger);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;}
+  @media (max-width:640px){ .question-card{padding:14px;} }
+</style>
+</head>
+<body>
+
+<div class="admin-shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 4L44 14V22C44 33 36 41.5 24 45C12 41.5 4 33 4 22V14L24 4Z" fill="#0B1F3A" stroke="#C9A227" stroke-width="1.5"/>
+        <path d="M24 12L14 22H19V34H29V22H34L24 12Z" fill="#C9A227"/>
+      </svg>
+      <span class="name">SomtoNice Digital College<small>Staff Portal</small></span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="clockin-clockout.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Clock In/Out</a>
+      <a href="staffResults.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Student Results</a>
+      <a href="staffCbt.html" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>CBT Exams</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <div class="avatar" id="sbAvatar">?</div>
+        <div><div class="u-name" id="sbUserName">Staff</div><div class="u-role">Staff</div></div>
+      </div>
+      <button class="btn logout-btn" id="logoutBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim-mobile" id="scrimMobile"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div><div class="page-title">CBT Exams</div><div class="page-crumb">Create and manage computer-based tests for your students</div></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="tabs-row">
+        <button class="active" data-tab="list">All Exams</button>
+        <button data-tab="builder">Exam Builder</button>
+      </div>
+
+      <div id="tab-list">
+        <div class="card">
+          <div class="panel-head">
+            <div><h3>CBT Exams <span style="color:var(--gray-light);font-weight:400;" id="examCount"></span></h3><div class="sub">Only published exams are visible outside this builder.</div></div>
+            <button class="btn btn-primary" id="newExamBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              New Exam
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Class</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+              <tbody id="examTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-builder" style="display:none;">
+        <div class="card">
+          <div class="panel-head">
+            <div><h3 id="builderTitle">New Exam</h3><div class="sub">Fill in the exam details, then add your multiple-choice questions below.</div></div>
+          </div>
+          <form id="examForm">
+            <input type="hidden" id="exExamId">
+            <div class="field-row-3">
+              <div class="field"><label>Exam Title *</label><input id="exTitle" required placeholder="e.g. First Term Mathematics Test"></div>
+              <div class="field"><label>Subject *</label><input id="exSubject" required placeholder="e.g. Mathematics"></div>
+              <div class="field"><label>Class *</label>
+                <select id="exClass" required>
+                  <option value="">Select class</option>
+                  <option>JSS1</option><option>JSS2</option><option>JSS3</option>
+                  <option>SS1</option><option>SS2</option><option>SS3</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row-3">
+              <div class="field"><label>Duration (minutes) *</label><input id="exDuration" type="number" min="5" required value="30"></div>
+              <div class="field"><label>Opens</label><input id="exStartAt" type="datetime-local"></div>
+              <div class="field"><label>Closes</label><input id="exEndAt" type="datetime-local"></div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="t-name">Published</div>
+                <div class="t-desc">Draft exams are only visible here while you're building them.</div>
+              </div>
+              <button type="button" class="switch" id="exPublishedSwitch"></button>
+            </div>
+
+            <div class="field" style="margin-top:8px;">
+              <label>Questions <span class="hint" id="questionCountHint">(0 questions)</span></label>
+              <div id="questionsWrap"></div>
+              <button type="button" class="btn btn-outline btn-sm" id="addQuestionBtn" style="margin-top:4px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Add Question
+              </button>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+              <button type="button" class="btn btn-primary" id="saveExamBtn">Save Exam</button>
+              <button type="button" class="btn btn-ghost" id="cancelBuilderBtn" style="margin-left:auto;">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="modal-scrim" id="confirmScrim"></div>
+<div class="modal modal-sm" id="confirmModal">
+  <div class="modal-body">
+    <div class="confirm-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="m10.3 3.9-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.1l-8.2-14a2 2 0 0 0-3.4 0Z"/></svg></div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-text" id="confirmText">This action cannot be undone.</div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+    <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+</script>
+<script src="assets/admin.js"></script>
+<script>
+  ZH.requireStaff('StaffLogin.html').then(function(ok){
+  if(!ok){ return; }
+  ZH.initChrome('StaffLogin.html');
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll('.tabs-row button');
+  var tabList = document.getElementById('tab-list');
+  var tabBuilder = document.getElementById('tab-builder');
+  function showTab(name){
+    tabBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    tabList.style.display = name === 'list' ? 'block' : 'none';
+    tabBuilder.style.display = name === 'builder' ? 'block' : 'none';
+  }
+  tabBtns.forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.tab); }); });
+  document.getElementById('cancelBuilderBtn').addEventListener('click', function(){ showTab('list'); });
+
+  /* ---------- exam list ---------- */
+  var tbody = document.getElementById('examTableBody');
+  var examCountEl = document.getElementById('examCount');
+  var examsData = [];
+
+  function refreshExams(){
+    ZH.loadCbtExams(function(list, err){
+      examsData = list;
+      renderList();
+      if(err){ ZH.toast('Could not load exams from Supabase: ' + err.message, 'danger'); }
+    }).catch(function(){});
+  }
+
+  function formatWindow(exam){
+    if(!exam.startAt && !exam.endAt) return exam.durationMinutes + ' min';
+    var start = exam.startAt ? new Date(exam.startAt).toLocaleString() : '—';
+    return start + ' (' + exam.durationMinutes + ' min)';
+  }
+
+  function renderList(){
+    examCountEl.textContent = '(' + examsData.length + ')';
+    tbody.innerHTML = '';
+    if(examsData.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No exams yet. Click "New Exam" to create one.</td></tr>';
+      return;
+    }
+    examsData.forEach(function(ex){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><div class="cell-name">' + ZH.escapeHtml(ex.title) + '</div><div class="cell-sub">' + ZH.escapeHtml(ex.subject) + '</div></td>' +
+        '<td>' + ZH.escapeHtml(ex.className) + '</td>' +
+        '<td>' + ZH.escapeHtml(formatWindow(ex)) + '</td>' +
+        '<td><span class="badge badge-' + ZH.escapeHtml(ex.status) + '">' + (ex.status === 'published' ? 'Published' : 'Draft') + '</span></td>' +
+        '<td><div class="row-actions">' +
+          '<button class="btn btn-outline btn-sm edit-btn" data-id="' + ZH.escapeHtml(ex.id) + '">Edit</button>' +
+          '<button class="btn btn-danger btn-sm delete-btn" data-id="' + ZH.escapeHtml(ex.id) + '">Delete</button>' +
+        '</div></td>';
+      tbody.appendChild(tr);
+    });
+  }
+  refreshExams();
+
+  document.getElementById('newExamBtn').addEventListener('click', function(){
+    resetBuilder();
+    showTab('builder');
+  });
+
+  tbody.addEventListener('click', function(e){
+    var editBtn = e.target.closest('.edit-btn');
+    var delBtn = e.target.closest('.delete-btn');
+    if(editBtn){
+      var ex = examsData.find(function(x){ return x.id === editBtn.dataset.id; });
+      if(!ex) return;
+      loadExamIntoBuilder(ex);
+      showTab('builder');
+    }
+    if(delBtn){
+      var delId = delBtn.dataset.id;
+      var target = examsData.find(function(x){ return x.id === delId; });
+      ZH.confirmAction({
+        title:'Delete this exam?',
+        text:'"' + (target ? target.title : 'This exam') + '" and all of its questions will be permanently removed.',
+        okLabel:'Delete'
+      }, function(){
+        ZH.deleteCbtExam(delId).then(function(){
+          refreshExams();
+          ZH.toast('Exam deleted.', 'danger');
+        }).catch(function(err){
+          ZH.toast('Could not delete exam: ' + err.message, 'danger');
+        });
+      });
+    }
+  });
+
+  /* ---------- question rows ---------- */
+  var questionsWrap = document.getElementById('questionsWrap');
+  var questionCounter = 0;
+
+  function updateQuestionCountHint(){
+    var n = questionsWrap.querySelectorAll('.question-card').length;
+    document.getElementById('questionCountHint').textContent = '(' + n + ' question' + (n === 1 ? '' : 's') + ')';
+  }
+
+  function addQuestionRow(q){
+    q = q || {};
+    var options = q.options && q.options.length ? q.options : ['', '', '', ''];
+    var correctIndex = q.correctOptionIndex != null ? q.correctOptionIndex : 0;
+    var groupName = 'correct_' + (questionCounter++);
+
+    var card = document.createElement('div');
+    card.className = 'question-card';
+
+    var optionsHtml = options.map(function(opt, i){
+      return '<div class="option-row">' +
+        '<input type="radio" name="' + groupName + '" class="opt-correct" value="' + i + '"' + (i === correctIndex ? ' checked' : '') + '>' +
+        '<input type="text" class="opt-text" placeholder="Option ' + String.fromCharCode(65 + i) + '" value="' + ZH.escapeHtml(opt) + '">' +
+        '</div>';
+    }).join('');
+
+    card.innerHTML =
+      '<div class="question-card-head"><span>Question</span><button type="button" class="remove-question" aria-label="Remove question"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button></div>' +
+      '<div class="field"><textarea class="q-text" placeholder="Enter the question…" rows="2">' + ZH.escapeHtml(q.questionText || '') + '</textarea></div>' +
+      '<div class="field-row-3"><div class="field"><label>Points</label><input class="q-points" type="number" min="1" value="' + (q.points != null ? q.points : 1) + '"></div></div>' +
+      '<div style="margin-top:6px;">' + optionsHtml + '</div>';
+
+    card.querySelector('.remove-question').addEventListener('click', function(){
+      card.remove();
+      updateQuestionCountHint();
+    });
+
+    questionsWrap.appendChild(card);
+    updateQuestionCountHint();
+  }
+  document.getElementById('addQuestionBtn').addEventListener('click', function(){ addQuestionRow(); });
+
+  function getQuestionsData(){
+    var cards = questionsWrap.querySelectorAll('.question-card');
+    var data = [];
+    cards.forEach(function(card, i){
+      var text = card.querySelector('.q-text').value.trim();
+      if(!text) return;
+      var optionInputs = card.querySelectorAll('.opt-text');
+      var options = Array.prototype.map.call(optionInputs, function(inp){ return inp.value.trim(); });
+      var checkedRadio = card.querySelector('.opt-correct:checked');
+      data.push({
+        questionText: text,
+        options: options,
+        correctOptionIndex: checkedRadio ? parseInt(checkedRadio.value, 10) : 0,
+        points: parseInt(card.querySelector('.q-points').value, 10) || 1,
+        orderIndex: i
+      });
+    });
+    return data;
+  }
+
+  /* ---------- builder form ---------- */
+  var publishedSwitch = document.getElementById('exPublishedSwitch');
+  publishedSwitch.addEventListener('click', function(){ publishedSwitch.classList.toggle('on'); });
+
+  function generateExamId(){
+    return 'EX' + String(Date.now()).slice(-6);
+  }
+
+  function resetBuilder(){
+    document.getElementById('examForm').reset();
+    document.getElementById('exExamId').value = generateExamId();
+    document.getElementById('exDuration').value = 30;
+    publishedSwitch.classList.remove('on');
+    questionsWrap.innerHTML = '';
+    addQuestionRow(); addQuestionRow();
+    document.getElementById('builderTitle').textContent = 'New Exam';
+  }
+  resetBuilder();
+
+  function loadExamIntoBuilder(ex){
+    document.getElementById('exExamId').value = ex.id;
+    document.getElementById('exTitle').value = ex.title;
+    document.getElementById('exSubject').value = ex.subject;
+    document.getElementById('exClass').value = ex.className;
+    document.getElementById('exDuration').value = ex.durationMinutes;
+    document.getElementById('exStartAt').value = ex.startAt ? ex.startAt.slice(0, 16) : '';
+    document.getElementById('exEndAt').value = ex.endAt ? ex.endAt.slice(0, 16) : '';
+    publishedSwitch.classList.toggle('on', ex.status === 'published');
+    document.getElementById('builderTitle').textContent = 'Edit Exam';
+
+    questionsWrap.innerHTML = '';
+    ZH.loadCbtQuestions(ex.id, function(questions, err){
+      if(err){ ZH.toast('Could not load questions: ' + err.message, 'danger'); return; }
+      if(!questions.length){ addQuestionRow(); addQuestionRow(); }
+      else { questions.forEach(function(q){ addQuestionRow(q); }); }
+    }).catch(function(){});
+  }
+
+  document.getElementById('saveExamBtn').addEventListener('click', function(){
+    var form = document.getElementById('examForm');
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+
+    var examId = document.getElementById('exExamId').value;
+    var isExisting = examsData.some(function(x){ return x.id === examId; });
+    var questions = getQuestionsData();
+    if(!questions.length){
+      ZH.toast('Add at least one question before saving.', 'danger');
+      return;
+    }
+    var invalidQuestion = questions.find(function(q){ return q.options.filter(Boolean).length < 2; });
+    if(invalidQuestion){
+      ZH.toast('Every question needs at least two answer options.', 'danger');
+      return;
+    }
+
+    var examData = {
+      id: examId,
+      title: document.getElementById('exTitle').value.trim(),
+      subject: document.getElementById('exSubject').value.trim(),
+      className: document.getElementById('exClass').value,
+      durationMinutes: parseInt(document.getElementById('exDuration').value, 10) || 30,
+      startAt: document.getElementById('exStartAt').value ? new Date(document.getElementById('exStartAt').value).toISOString() : '',
+      endAt: document.getElementById('exEndAt').value ? new Date(document.getElementById('exEndAt').value).toISOString() : '',
+      status: publishedSwitch.classList.contains('on') ? 'published' : 'draft'
+    };
+
+    var saveBtn = document.getElementById('saveExamBtn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+
+    var examSave = ZH.saveCbtExam(examData, isExisting ? examId : null);
+
+    var replaceQuestions = function(){
+      var deleteExisting = isExisting
+        ? ZH.loadCbtQuestions(examId).then(function(existing){
+            return Promise.all(existing.map(function(q){ return ZH.deleteCbtQuestion(q.id, examId); }));
+          })
+        : Promise.resolve();
+      return deleteExisting.then(function(){
+        return Promise.all(questions.map(function(q){
+          return ZH.saveCbtQuestion(Object.assign({}, q, { examId: examId }), null);
+        }));
+      });
+    };
+
+    examSave
+      .then(replaceQuestions)
+      .then(function(){
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Exam';
+        refreshExams();
+        showTab('list');
+        ZH.toast(examData.status === 'published' ? 'Exam published.' : 'Exam saved as draft.');
+      })
+      .catch(function(err){
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Exam';
+        ZH.toast('Could not save exam: ' + (err && err.message ? err.message : 'unknown error'), 'danger');
+      });
+  });
+  });
+</script>
+</body>
+</html>

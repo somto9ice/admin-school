@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Results | Staff | SomtoNice Digital College</title>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+<div class="admin-shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 4L44 14V22C44 33 36 41.5 24 45C12 41.5 4 33 4 22V14L24 4Z" fill="#0B1F3A" stroke="#C9A227" stroke-width="1.5"/>
+        <path d="M24 12L14 22H19V34H29V22H34L24 12Z" fill="#C9A227"/>
+      </svg>
+      <span class="name">SomtoNice Digital College<small>Staff Portal</small></span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="clockin-clockout.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Clock In/Out</a>
+      <a href="staffResults.html" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>Student Results</a>
+      <a href="staffCbt.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>CBT Exams</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <div class="avatar" id="sbAvatar">?</div>
+        <div><div class="u-name" id="sbUserName">Staff</div><div class="u-role">Staff</div></div>
+      </div>
+      <button class="btn logout-btn" id="logoutBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim-mobile" id="scrimMobile"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div><div class="page-title">Student Results</div><div class="page-crumb">Upload, preview, and publish student results</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search results…" id="resultSearch"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="tabs-row">
+        <button class="active" data-tab="list">All Results</button>
+        <button data-tab="upload">Upload New Result</button>
+      </div>
+
+      <div id="tab-list">
+        <div class="card">
+          <div class="panel-head">
+            <div><h3>Student Results <span style="color:var(--gray-light);font-weight:400;" id="resultCount"></span></h3><div class="sub">Only published results appear in the Student Result Portal.</div></div>
+            <button class="btn btn-primary" id="newResultBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Upload Result
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Class</th><th>Session / Term</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-upload" style="display:none;">
+        <div class="card">
+          <div class="panel-head">
+            <div><h3 id="uploadFormTitle">Upload New Result</h3><div class="sub">Fill in student details, subject scores, and remarks below.</div></div>
+          </div>
+          <form id="resultForm">
+            <input type="hidden" id="resultId">
+            <div class="field-row-3">
+              <div class="field"><label>Student Name *</label><input id="rStudentName" required placeholder="e.g. Amaka Chukwu"></div>
+              <div class="field"><label>Admission Number *</label><input id="rAdmissionNo" required placeholder="e.g. SDC240099"></div>
+              <div class="field"><label>Class *</label>
+                <select id="rClass" required>
+                  <option value="">Select class</option>
+                  <option>JSS1</option><option>JSS2</option><option>JSS3</option>
+                  <option>SS1</option><option>SS2</option><option>SS3</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Result PIN * <span class="hint">(the student enters this with their Admission Number in the Student Portal)</span></label>
+              <div style="display:flex;gap:10px;">
+                <input id="rPortalPin" required maxlength="6" placeholder="e.g. 4821" style="flex:1;">
+                <button type="button" class="btn btn-outline btn-sm" id="generatePinBtn">Generate</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Academic Session *</label>
+                <select id="rSession" required>
+                  <option value="">Select session</option>
+                  <option>2023/2024</option><option>2024/2025</option><option>2025/2026</option>
+                </select>
+              </div>
+              <div class="field"><label>Term *</label>
+                <select id="rTerm" required>
+                  <option value="">Select term</option>
+                  <option>First Term</option><option>Second Term</option><option>Third Term</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Subject Scores *</label>
+              <div id="subjectRows"></div>
+              <button type="button" class="btn btn-outline btn-sm" id="addSubjectBtn" style="margin-top:4px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Add Subject
+              </button>
+            </div>
+
+            <div class="summary-band" id="summaryBand">
+              <div><strong id="sumTotal">0</strong>Total Score</div>
+              <div><strong id="sumAverage">0%</strong>Average</div>
+              <div><strong id="sumGrade">—</strong>Overall Grade</div>
+            </div>
+
+            <div class="field-row">
+              <div class="field"><label>Teacher's Comment</label><textarea id="rTeacherRemark" placeholder="e.g. A hardworking and consistent student."></textarea></div>
+              <div class="field"><label>Principal's Comment</label><textarea id="rPrincipalRemark" placeholder="e.g. Impressive result, keep it up."></textarea></div>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="previewBtn">Preview</button>
+              <button type="button" class="btn btn-ghost" id="saveDraftBtn">Save Draft</button>
+              <button type="button" class="btn btn-primary" id="publishBtn">Publish</button>
+              <button type="button" class="btn btn-ghost" id="cancelUploadBtn" style="margin-left:auto;">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-scrim" id="previewScrim"></div>
+<div class="modal" id="previewModal" style="width:min(94vw,640px);">
+  <div class="modal-head">
+    <div><h3>Result Preview</h3><p>This is how the digital result sheet will appear to the student.</p></div>
+    <button class="modal-close" id="previewClose">&times;</button>
+  </div>
+  <div class="modal-body" id="previewBody" style="font-size:13.5px;"></div>
+  <div class="modal-foot"><button class="btn btn-primary" id="previewOkBtn">Close Preview</button></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="modal-scrim" id="confirmScrim"></div>
+<div class="modal modal-sm" id="confirmModal">
+  <div class="modal-body">
+    <div class="confirm-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="m10.3 3.9-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.1l-8.2-14a2 2 0 0 0-3.4 0Z"/></svg></div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-text" id="confirmText">This action cannot be undone.</div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+    <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.ZH_SUPABASE_URL = window.ZH_SUPABASE_URL || 'https://kbhjcjjthmzkzrhkegtc.supabase.co';
+  window.ZH_SUPABASE_ANON_KEY = window.ZH_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiaGpjamp0aG16a3pyaGtlZ3RjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MzExOTcsImV4cCI6MjEwMTAwNzE5N30.LGhdmzLGTmKbhs4WGVJOH6-wxAU_psWPqoXMNBY5FS0';
+</script>
+<script src="assets/admin.js"></script>
+<script>
+  ZH.requireStaff('StaffLogin.html').then(function(ok){
+  if(!ok){ return; }
+  ZH.initChrome('StaffLogin.html');
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll('.tabs-row button');
+  var tabList = document.getElementById('tab-list');
+  var tabUpload = document.getElementById('tab-upload');
+  function showTab(name){
+    tabBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    tabList.style.display = name === 'list' ? 'block' : 'none';
+    tabUpload.style.display = name === 'upload' ? 'block' : 'none';
+  }
+  tabBtns.forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.tab); }); });
+  document.getElementById('newResultBtn').addEventListener('click', function(){ resetForm(); showTab('upload'); });
+  document.getElementById('cancelUploadBtn').addEventListener('click', function(){ showTab('list'); });
+
+  /* ---------- results table ---------- */
+  var tbody = document.getElementById('resultsTableBody');
+  var resultCountEl = document.getElementById('resultCount');
+  var currentFilter = '';
+  var resultsData = [];
+
+  function refreshResults(){
+    ZH.loadResults(function(list, err){
+      resultsData = list;
+      render();
+      if(err){ ZH.toast('Could not load results from Supabase: ' + err.message, 'danger'); }
+    }).catch(function(){});
+  }
+
+  function render(){
+    var all = resultsData;
+    var q = currentFilter.trim().toLowerCase();
+    var rows = q ? all.filter(function(r){
+      return r.studentName.toLowerCase().indexOf(q) > -1 || r.admissionNo.toLowerCase().indexOf(q) > -1;
+    }) : all;
+    resultCountEl.textContent = '(' + all.length + ')';
+    tbody.innerHTML = '';
+    if(rows.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No results found' + (q ? ' for "' + ZH.escapeHtml(q) + '"' : '') + '.</td></tr>';
+      return;
+    }
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><div class="cell-name">' + ZH.escapeHtml(r.studentName) + '</div><div class="cell-sub">' + ZH.escapeHtml(r.admissionNo) + ' &middot; PIN ' + ZH.escapeHtml(r.portalPin || '—') + '</div></td>' +
+        '<td>' + ZH.escapeHtml(r.className) + '</td>' +
+        '<td>' + ZH.escapeHtml(r.session) + ' &middot; ' + ZH.escapeHtml(r.term) + '</td>' +
+        '<td><span class="badge badge-' + ZH.escapeHtml(r.status) + '">' + (r.status === 'published' ? 'Published' : 'Draft') + '</span></td>' +
+        '<td><div class="row-actions">' +
+          '<button class="btn btn-outline btn-sm view-btn" data-id="' + ZH.escapeHtml(r.id) + '">View</button>' +
+          '<button class="btn btn-outline btn-sm edit-btn" data-id="' + ZH.escapeHtml(r.id) + '">Edit</button>' +
+          '<button class="btn btn-danger btn-sm delete-btn" data-id="' + ZH.escapeHtml(r.id) + '">Delete</button>' +
+        '</div></td>';
+      tbody.appendChild(tr);
+    });
+  }
+  refreshResults();
+  document.getElementById('resultSearch').addEventListener('input', function(e){ currentFilter = e.target.value; render(); });
+
+  /* ---------- subject rows ---------- */
+  var subjectWrap = document.getElementById('subjectRows');
+  function addSubjectRow(subject, ca, exam){
+    var row = document.createElement('div');
+    row.className = 'subject-row';
+    row.innerHTML =
+      '<div class="field"><label>Subject</label><input class="subj-name" value="' + ZH.escapeHtml(subject || '') + '" placeholder="e.g. Mathematics"></div>' +
+      '<div class="field"><label>CA (40)</label><input class="subj-ca" type="number" min="0" max="40" value="' + (ca != null ? ca : '') + '"></div>' +
+      '<div class="field"><label>Exam (60)</label><input class="subj-exam" type="number" min="0" max="60" value="' + (exam != null ? exam : '') + '"></div>' +
+      '<div class="field"><label>Total</label><input class="subj-total" readonly value="0"></div>' +
+      '<button type="button" class="remove-subject" aria-label="Remove subject"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>';
+    subjectWrap.appendChild(row);
+    row.querySelectorAll('.subj-ca,.subj-exam').forEach(function(inp){ inp.addEventListener('input', updateSummary); });
+    row.querySelector('.remove-subject').addEventListener('click', function(){ row.remove(); updateSummary(); });
+    updateSummary();
+  }
+  document.getElementById('addSubjectBtn').addEventListener('click', function(){ addSubjectRow(); });
+
+  function gradeFor(pct){
+    if(pct >= 75) return 'A1';
+    if(pct >= 70) return 'B2';
+    if(pct >= 65) return 'B3';
+    if(pct >= 60) return 'C4';
+    if(pct >= 55) return 'C5';
+    if(pct >= 50) return 'C6';
+    if(pct >= 45) return 'D7';
+    if(pct >= 40) return 'E8';
+    return 'F9';
+  }
+
+  function updateSummary(){
+    var rows = subjectWrap.querySelectorAll('.subject-row');
+    var total = 0, max = 0;
+    rows.forEach(function(row){
+      var ca = parseFloat(row.querySelector('.subj-ca').value) || 0;
+      var exam = parseFloat(row.querySelector('.subj-exam').value) || 0;
+      var t = ca + exam;
+      row.querySelector('.subj-total').value = t;
+      total += t;
+      max += 100;
+    });
+    var avg = max ? Math.round((total / max) * 100) : 0;
+    document.getElementById('sumTotal').textContent = total;
+    document.getElementById('sumAverage').textContent = avg + '%';
+    document.getElementById('sumGrade').textContent = rows.length ? gradeFor(avg) : '—';
+  }
+
+  function getSubjectsData(){
+    var rows = subjectWrap.querySelectorAll('.subject-row');
+    var data = [];
+    rows.forEach(function(row){
+      var subject = row.querySelector('.subj-name').value.trim();
+      if(!subject) return;
+      data.push({ subject:subject, ca: parseFloat(row.querySelector('.subj-ca').value) || 0, exam: parseFloat(row.querySelector('.subj-exam').value) || 0 });
+    });
+    return data;
+  }
+
+  /* ---------- form reset / populate ---------- */
+  function generatePin(){
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+  document.getElementById('generatePinBtn').addEventListener('click', function(){
+    document.getElementById('rPortalPin').value = generatePin();
+  });
+
+  function resetForm(){
+    document.getElementById('resultForm').reset();
+    document.getElementById('resultId').value = '';
+    document.getElementById('rPortalPin').value = generatePin();
+    subjectWrap.innerHTML = '';
+    addSubjectRow(); addSubjectRow(); addSubjectRow();
+    document.getElementById('uploadFormTitle').textContent = 'Upload New Result';
+  }
+  resetForm();
+
+  function collectFormData(status){
+    var name = document.getElementById('rStudentName').value.trim();
+    var adm = document.getElementById('rAdmissionNo').value.trim();
+    var pin = document.getElementById('rPortalPin').value.trim();
+    var cls = document.getElementById('rClass').value;
+    var session = document.getElementById('rSession').value;
+    var term = document.getElementById('rTerm').value;
+    var subjects = getSubjectsData();
+    if(!name || !adm || !pin || !cls || !session || !term || subjects.length === 0){
+      ZH.toast('Please complete all required fields and at least one subject.', 'danger');
+      return null;
+    }
+    return {
+      studentName:name, admissionNo:adm, portalPin:pin, className:cls, session:session, term:term, subjects:subjects,
+      teacherRemark: document.getElementById('rTeacherRemark').value.trim(),
+      principalRemark: document.getElementById('rPrincipalRemark').value.trim(),
+      status: status,
+      dateCreated: new Date().toISOString().slice(0,10)
+    };
+  }
+
+  function saveResult(status){
+    var data = collectFormData(status);
+    if(!data) return;
+    var id = document.getElementById('resultId').value;
+    ZH.saveResult(data, id).then(function(){
+      refreshResults();
+      showTab('list');
+      ZH.toast(status === 'published' ? 'Result published — now visible in the Student Portal.' : 'Result saved as draft.');
+    }).catch(function(err){
+      ZH.toast('Could not save result: ' + err.message, 'danger');
+    });
+  }
+  document.getElementById('saveDraftBtn').addEventListener('click', function(){ saveResult('draft'); });
+  document.getElementById('publishBtn').addEventListener('click', function(){ saveResult('published'); });
+
+  /* ---------- preview ---------- */
+  var previewScrim = document.getElementById('previewScrim');
+  var previewModal = document.getElementById('previewModal');
+  function buildPreviewHtml(data){
+    var rows = data.subjects.map(function(s){
+      var t = s.ca + s.exam; var g = gradeFor(t);
+      return '<tr><td style="padding:8px 10px;border-bottom:1px solid var(--border);">' + ZH.escapeHtml(s.subject) + '</td><td style="padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;">' + s.ca + '</td><td style="padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;">' + s.exam + '</td><td style="padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;">' + t + '</td><td style="padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;">' + g + '</td></tr>';
+    }).join('');
+    var total = data.subjects.reduce(function(a,s){ return a + s.ca + s.exam; }, 0);
+    var avg = data.subjects.length ? Math.round(total / (data.subjects.length * 100) * 100) : 0;
+    return '<div style="display:flex;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">' +
+      '<div><strong>' + ZH.escapeHtml(data.studentName) + '</strong><div class="cell-sub">' + ZH.escapeHtml(data.admissionNo) + ' &middot; ' + ZH.escapeHtml(data.className) + ' &middot; PIN ' + ZH.escapeHtml(data.portalPin || '—') + '</div></div>' +
+      '<div style="text-align:right;"><div>' + ZH.escapeHtml(data.session) + '</div><div class="cell-sub">' + ZH.escapeHtml(data.term) + '</div></div></div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:18px;"><thead><tr>' +
+      '<th style="text-align:left;padding:8px 10px;font-size:11px;color:var(--gray-light);">SUBJECT</th><th style="padding:8px 10px;font-size:11px;color:var(--gray-light);">CA</th><th style="padding:8px 10px;font-size:11px;color:var(--gray-light);">EXAM</th><th style="padding:8px 10px;font-size:11px;color:var(--gray-light);">TOTAL</th><th style="padding:8px 10px;font-size:11px;color:var(--gray-light);">GRADE</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="summary-band"><div><strong>' + total + '</strong>Total Score</div><div><strong>' + avg + '%</strong>Average</div><div><strong>' + gradeFor(avg) + '</strong>Overall Grade</div></div>' +
+      '<div style="margin-top:14px;"><div class="cell-sub">Teacher\'s Comment</div><p style="margin-top:4px;">' + ZH.escapeHtml(data.teacherRemark || '—') + '</p></div>' +
+      '<div style="margin-top:14px;"><div class="cell-sub">Principal\'s Comment</div><p style="margin-top:4px;">' + ZH.escapeHtml(data.principalRemark || '—') + '</p></div>';
+  }
+  document.getElementById('previewBtn').addEventListener('click', function(){
+    var data = collectFormData('draft');
+    if(!data) return;
+    document.getElementById('previewBody').innerHTML = buildPreviewHtml(data);
+    previewScrim.classList.add('show'); previewModal.classList.add('show');
+  });
+  function closePreview(){ previewScrim.classList.remove('show'); previewModal.classList.remove('show'); }
+  previewScrim.addEventListener('click', closePreview);
+  document.getElementById('previewClose').addEventListener('click', closePreview);
+  document.getElementById('previewOkBtn').addEventListener('click', closePreview);
+
+  /* ---------- table actions: view / edit / delete ---------- */
+  tbody.addEventListener('click', function(e){
+    var viewBtn = e.target.closest('.view-btn');
+    var editBtn = e.target.closest('.edit-btn');
+    var delBtn = e.target.closest('.delete-btn');
+
+    if(viewBtn){
+      var vr = resultsData.find(function(x){ return x.id === viewBtn.dataset.id; });
+      if(!vr) return;
+      document.getElementById('previewBody').innerHTML = buildPreviewHtml(vr);
+      previewScrim.classList.add('show'); previewModal.classList.add('show');
+    }
+    if(editBtn){
+      var r = resultsData.find(function(x){ return x.id === editBtn.dataset.id; });
+      if(!r) return;
+      document.getElementById('uploadFormTitle').textContent = 'Edit Result';
+      document.getElementById('resultId').value = r.id;
+      document.getElementById('rStudentName').value = r.studentName;
+      document.getElementById('rAdmissionNo').value = r.admissionNo;
+      document.getElementById('rPortalPin').value = r.portalPin || generatePin();
+      document.getElementById('rClass').value = r.className;
+      document.getElementById('rSession').value = r.session;
+      document.getElementById('rTerm').value = r.term;
+      document.getElementById('rTeacherRemark').value = r.teacherRemark || '';
+      document.getElementById('rPrincipalRemark').value = r.principalRemark || '';
+      subjectWrap.innerHTML = '';
+      r.subjects.forEach(function(s){ addSubjectRow(s.subject, s.ca, s.exam); });
+      showTab('upload');
+    }
+    if(delBtn){
+      var delId = delBtn.dataset.id;
+      var target = resultsData.find(function(x){ return x.id === delId; });
+      ZH.confirmAction({
+        title:'Delete this result?',
+        text:'The result for "' + (target ? target.studentName : 'this student') + '" will be permanently removed, including from the Student Portal if published.',
+        okLabel:'Delete'
+      }, function(){
+        ZH.deleteResult(delId).then(function(){
+          refreshResults();
+          ZH.toast('Result deleted.', 'danger');
+        }).catch(function(err){
+          ZH.toast('Could not delete result: ' + err.message, 'danger');
+        });
+      });
+    }
+  });
+  });
+</script>
+</body>
+</html>
